@@ -1947,9 +1947,9 @@ const deserialize = async function (json, runtime, zip, isSingleSprite) {
             const loadingPath = Object.keys(zip.files).filter(file => file.match(/^loading.(png|jpg|jpeg|bmp|svg|ico)$/i));
             const cursorPath = Object.keys(zip.files).filter(file => file.match(/^cursor.(png|jpg|jpeg|bmp|svg|ico)$/i));
 
-            if (iconPath) zip.files[iconPath]?.async("arraybuffer").then(data => runtime.setPackagerAsset("icon", iconPath.slice(iconPath.lastIndexOf(".") + 1), data));
-            if (loadingPath) zip.files[loadingPath]?.async("arraybuffer").then(data => runtime.setPackagerAsset("loading", loadingPath.slice(loadingPath.lastIndexOf(".") + 1), data));
-            if (cursorPath) zip.files[cursorPath]?.async("arraybuffer").then(data => runtime.setPackagerAsset("cursor", cursorPath.slice(cursorPath.lastIndexOf(".") + 1), data));
+            if (iconPath) zip.files[iconPath]?.async('arraybuffer').then(data => runtime.setPackagerAsset('icon', iconPath.slice(iconPath.lastIndexOf('.') + 1), data));
+            if (loadingPath) zip.files[loadingPath]?.async('arraybuffer').then(data => runtime.setPackagerAsset('loading', loadingPath.slice(loadingPath.lastIndexOf('.') + 1), data));
+            if (cursorPath) zip.files[cursorPath]?.async('arraybuffer').then(data => runtime.setPackagerAsset('cursor', cursorPath.slice(cursorPath.lastIndexOf('.') + 1), data));
         }
     }
 

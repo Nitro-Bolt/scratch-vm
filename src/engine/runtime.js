@@ -3844,18 +3844,24 @@ class Runtime extends EventEmitter {
 
     serializePackagerAssets () {
         const assets = [];
-        if (this._packagerAssets["icon"]) assets.push({
-            fileName: `icon.${this._packagerAssets["icon"].dataFormat}`,
-            fileContent: this._packagerAssets["icon"].data
-        });
-        if (this._packagerAssets["loading"]) assets.push({
-            fileName: `loading.${this._packagerAssets["loading"].dataFormat}`,
-            fileContent: this._packagerAssets["loading"].data
-        });
-        if (this._packagerAssets["cursor"]) assets.push({
-            fileName: `cursor.${this._packagerAssets["cursor"].dataFormat}`,
-            fileContent: this._packagerAssets["cursor"].data
-        });
+        if (this._packagerAssets.icon) {
+            assets.push({
+                fileName: `icon.${this._packagerAssets.icon.dataFormat}`,
+                fileContent: this._packagerAssets.icon.data
+            });
+        }
+        if (this._packagerAssets.loading) {
+            assets.push({
+                fileName: `loading.${this._packagerAssets.loading.dataFormat}`,
+                fileContent: this._packagerAssets.loading.data
+            });
+        }
+        if (this._packagerAssets.cursor) {
+            assets.push({
+                fileName: `cursor.${this._packagerAssets.cursor.dataFormat}`,
+                fileContent: this._packagerAssets.cursor.data
+            });
+        }
         return assets;
     }
 
