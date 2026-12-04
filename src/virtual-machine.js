@@ -681,11 +681,13 @@ class VirtualMachine extends EventEmitter {
             fileName: `${asset.assetId}.${asset.dataFormat}`,
             fileContent: asset.data
         }));
+        const packagerDescs = this.runtime.serializePackagerAssets();
         return [
             ...costumeDescs,
             ...soundDescs,
             ...assetDescs,
-            ...fontDescs
+            ...fontDescs,
+            ...packagerDescs
         ];
     }
 

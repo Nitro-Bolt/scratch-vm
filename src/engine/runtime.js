@@ -556,54 +556,11 @@ class Runtime extends EventEmitter {
             warpTimer: false
         };
 
-        this.packagerOptions = {
-            resizeMode: 'preserve-ratio',
-            autoplay: false,
-            username: "player####",
-            closeWhenStopped: false,
-            customCSS: '',
-            customJS: '',
-            appearanceBackground: '#000000',
-            appearanceForeground: '#ffffff',
-            appearanceAccent: '#ff5726',
-            loadingScreenProgressBar: true,
-            loadingScreenText: '',
-            loadingScreenImageMode: 'normal',
-            loadingScreenImage: null,
-            controlsGreenFlag: false,
-            controlsPause: false,
-            controlsStopAll: false,
-            controlsFullscreen: false,
-            monitorsEditableLists: false,
-            monitorsVariableColor: '#ff8c1a',
-            monitorsListColor: '#fc662c',
-            compilerEnabled: true,
-            compilerWarpTimer: false,
-            packagedRuntime: true,
-            target: 'html',
-            appIcon: null,
-            appWindowMode: 'window',
-            appVersion: '1.0.0',
-            appEscapeBehavior: 'unfullscreen-only',
-            appWindowControls: 'default',
-            appBackgroundThrottling: false,
-            chunksGamepad: false,
-            chunksPointerlock: false,
-            cloudMode: 'ws',
-            cloudHost: 'wss://clouddata.turbowarp.org',
-            cloudCustom: {},
-            specialCloudBehaviors: false,
-            unsafeCloudBehaviors: false,
-            cursorType: 'auto',
-            cursorCustom: null,
-            cursorCenterX: 0,
-            cursorCenterY: 0,
-            steamworksAppId: '480',
-            steamworksOnError: 'warning',
-            richPresenceOnError: 'warning',
-            extensionPermissions: 'all',
-            bakeExtensions: true,
-            maxTextureDimension: 2048
+        this.packagerOptions = {};
+        this._packagerAssets = {
+            icon: null,
+            loading: null,
+            cursor: null
         };
 
         this.debug = false;
@@ -3872,6 +3829,30 @@ class Runtime extends EventEmitter {
         this._storedProjectOptions = this.generateDifferingProjectOptions();
 
         this.emitProjectChanged();
+    }
+
+    setPackagerAsset (key, dataFormat, data) {
+        this._packagerAssets[key] = {
+            dataFormat,
+            data
+        };
+    }
+
+    serializePackagerAssets () {
+        const assets = [];
+        if (this._packagerAssets["icon"]) assets.push({
+            fileName: `icon.${this._packagerAssets["icon"].dataFormat}`,
+            fileContent: this._packagerAssets["icon"].data
+        });
+        if (this._packagerAssets["loading"]) assets.push({
+            fileName: `loading.${this._packagerAssets["loading"].dataFormat}`,
+            fileContent: this._packagerAssets["loading"].data
+        });
+        if (this._packagerAssets["cursor"]) assets.push({
+            fileName: `cursor.${this._packagerAssets["cursor"].dataFormat}`,
+            fileContent: this._packagerAssets["cursor"].data
+        });
+        return assets;
     }
 
     /**
