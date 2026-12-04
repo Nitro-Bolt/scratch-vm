@@ -561,80 +561,46 @@ class Runtime extends EventEmitter {
             autoplay: false,
             username: "player####",
             closeWhenStopped: false,
-            custom: {
-                css: '',
-                js: ''
-            },
-            appearance: {
-                background: '#000000',
-                foreground: '#ffffff',
-                accent: '#ff5726'
-            },
-            loadingScreen: {
-                progressBar: true,
-                text: '',
-                imageMode: 'normal',
-                image: null
-            },
-            controls: {
-                greenFlag: {
-                    enabled: false
-                },
-                pause: {
-                    enabled: false
-                },
-                stopAll: {
-                    enabled: false
-                },
-                fullscreen: {
-                    enabled: false
-                },
-            },
-            monitors: {
-                editableLists: false,
-                variableColor: '#ff8c1a',
-                listColor: '#fc662c'
-            },
-            compiler: {
-                enabled: true,
-                warpTimer: false
-            },
+            customCSS: '',
+            customJS: '',
+            appearanceBackground: '#000000',
+            appearanceForeground: '#ffffff',
+            appearanceAccent: '#ff5726',
+            loadingScreenProgressBar: true,
+            loadingScreenText: '',
+            loadingScreenImageMode: 'normal',
+            loadingScreenImage: null,
+            controlsGreenFlag: false,
+            controlsPause: false,
+            controlsStopAll: false,
+            controlsFullscreen: false,
+            monitorsEditableLists: false,
+            monitorsVariableColor: '#ff8c1a',
+            monitorsListColor: '#fc662c',
+            compilerEnabled: true,
+            compilerWarpTimer: false,
             packagedRuntime: true,
             target: 'html',
-            app: {
-                icon: null,
-                windowMode: 'window',
-                version: '1.0.0',
-                escapeBehavior: 'unfullscreen-only',
-                windowControls: 'default',
-                backgroundThrottling: false
-            },
-            chunks: {
-                gamepad: false,
-                pointerlock: false,
-            },
-            cloudVariables: {
-                mode: 'ws',
-                cloudHost: 'wss://clouddata.turbowarp.org',
-                custom: {},
-                specialCloudBehaviors: false,
-                unsafeCloudBehaviors: false,
-            },
-            cursor: {
-                type: 'auto',
-                custom: null,
-                center: {
-                x: 0,
-                y: 0
-                }
-            },
-            steamworks: {
-                appId: '480',
-                onError: 'warning'
-            },
-            richPresence: {
-                onError: 'warning'
-            },
+            appIcon: null,
+            appWindowMode: 'window',
+            appVersion: '1.0.0',
+            appEscapeBehavior: 'unfullscreen-only',
+            appWindowControls: 'default',
+            appBackgroundThrottling: false,
+            chunksGamepad: false,
+            chunksPointerlock: false,
+            cloudMode: 'ws',
+            cloudHost: 'wss://clouddata.turbowarp.org',
+            cloudCustom: {},
+            specialCloudBehaviors: false,
+            unsafeCloudBehaviors: false,
+            cursorType: 'auto',
+            cursorCustom: null,
+            cursorCenterX: 0,
+            cursorCenterY: 0,
+            steamworksAppId: '480',
+            steamworksOnError: 'warning',
+            richPresenceOnError: 'warning',
             extensionPermissions: 'all',
             bakeExtensions: true,
             maxTextureDimension: 2048
@@ -818,7 +784,7 @@ class Runtime extends EventEmitter {
      * @const {string}
      */
     static get PACKAGER_OPTIONS_CHANGED () {
-        return 'PROJECT_OPTIONS_CHANGED';
+        return 'PACKAGER_OPTIONS_CHANGED';
     }
 
     /**
@@ -3855,6 +3821,9 @@ class Runtime extends EventEmitter {
         }
         if (parsed.runtimeOptions) {
             this.setRuntimeOptions(parsed.runtimeOptions);
+        }
+        if (parsed.packagerOptions) {
+            this.setPackagerOptions(parsed.packagerOptions);
         }
         if (parsed.hq && this.renderer) {
             this.renderer.setUseHighQualityRender(true);

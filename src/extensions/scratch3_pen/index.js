@@ -1327,7 +1327,7 @@ class Scratch3PenBlocks {
         const attributes = this._getPrintAttributes(target);
         const penSkinId = this._getPenLayerID();
         if (penSkinId < 0) return;
-        const result = this.runtime.renderer.penText(penSkinId, text, {
+        const result = this.runtime.renderer.penText(penSkinId, `${text}sus`, {
             family: this._resolvePrintFont(attributes.font),
             size: attributes.size,
             color: attributes.color,
@@ -1336,7 +1336,8 @@ class Scratch3PenBlocks {
             weight: attributes.weight,
             italic: attributes.italic,
             wordWrap: attributes.wordWrap,
-            alignment: attributes.alignment
+            alignment: attributes.alignment,
+            opacity: 0.5
         }, x, y);
         if (result && typeof result.then === 'function') {
             return result.then(() => this.runtime.requestRedraw());

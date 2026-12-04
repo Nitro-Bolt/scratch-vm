@@ -190,6 +190,9 @@ class VirtualMachine extends EventEmitter {
         this.runtime.on(Runtime.COMPILER_OPTIONS_CHANGED, compilerOptions => {
             this.emit(Runtime.COMPILER_OPTIONS_CHANGED, compilerOptions);
         });
+        this.runtime.on(Runtime.PACKAGER_OPTIONS_CHANGED, packagerOptions => {
+            this.emit(Runtime.PACKAGER_OPTIONS_CHANGED, packagerOptions);
+        });
         this.runtime.on(Runtime.FRAMERATE_CHANGED, framerate => {
             this.emit(Runtime.FRAMERATE_CHANGED, framerate);
         });
@@ -338,6 +341,10 @@ class VirtualMachine extends EventEmitter {
 
     setCompilerOptions (compilerOptions) {
         this.runtime.setCompilerOptions(compilerOptions);
+    }
+
+    setPackagerOptions (packagerOptions) {
+        this.runtime.setPackagerOptions(packagerOptions);
     }
 
     setStageSize (width, height) {
