@@ -663,9 +663,11 @@ class VirtualMachine extends EventEmitter {
                 .concat(target.sprite.assets.map(asset => asset.asset))
         ), []);
         const fonts = this.runtime.fontManager.serializeAssets();
+        const packagerAssets = this.runtime.serializePackagerAssets();
         return [
             ...costumesSoundsAndAssets,
-            ...fonts
+            ...fonts,
+            ...packagerAssets
         ];
     }
 
