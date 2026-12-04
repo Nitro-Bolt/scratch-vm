@@ -3831,6 +3831,10 @@ class Runtime extends EventEmitter {
         this.emitProjectChanged();
     }
 
+    removePackagerAsset (key) {
+        this._packagerAssets[key] = null;
+    }
+
     setPackagerAsset (key, dataFormat, data) {
         this._packagerAssets[key] = {
             dataFormat,
