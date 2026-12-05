@@ -1943,9 +1943,9 @@ const deserialize = async function (json, runtime, zip, isSingleSprite) {
             cursor: null
         }
         if (zip) {
-            const iconPath = Object.keys(zip.files).filter(file => file.match(/^icon.(png|jpg|jpeg|bmp|svg|ico)$/i));
-            const loadingPath = Object.keys(zip.files).filter(file => file.match(/^loading.(png|jpg|jpeg|bmp|svg|ico)$/i));
-            const cursorPath = Object.keys(zip.files).filter(file => file.match(/^cursor.(png|jpg|jpeg|bmp|svg|ico)$/i));
+            const iconPath = Object.keys(zip.files).filter(file => file.match(/^icon\.(png|jpg|jpeg|bmp|svg|ico)$/i));
+            const loadingPath = Object.keys(zip.files).filter(file => file.match(/^loading\.(png|jpg|jpeg|bmp|svg|ico)$/i));
+            const cursorPath = Object.keys(zip.files).filter(file => file.match(/^cursor\.(png|jpg|jpeg|bmp|svg|ico)$/i));
 
             if (iconPath) zip.files[iconPath]?.async('arraybuffer').then(data => runtime.setPackagerAsset('icon', iconPath.slice(iconPath.lastIndexOf('.') + 1), data));
             if (loadingPath) zip.files[loadingPath]?.async('arraybuffer').then(data => runtime.setPackagerAsset('loading', loadingPath.slice(loadingPath.lastIndexOf('.') + 1), data));
