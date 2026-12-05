@@ -30,6 +30,8 @@ class Target extends EventEmitter {
             blocks = new Blocks(runtime);
         }
 
+        const initialTabId = uid();
+
         /**
          * Reference to the runtime.
          * @type {Runtime}
@@ -71,8 +73,21 @@ class Target extends EventEmitter {
         /**
          * Dictionary of tabs for this target.
          * Key is the tab id.
+        */
+        this.tabs = {
+            [initialTabId]: new Tab({
+                title: "Main",
+                colour: "#636363",
+                index: 0,
+                cameraX: 0,
+                cameraY: 0,
+                blocks: []
+            })
+        };
+        /**
+         * The id of the currently selected workspace tab.
          */
-        this.tabs = {};
+        this.activeTab = initialTabId;
         /**
          * Dictionary of custom state for this target.
          * This can be used to store target-specific custom state for blocks which need it.

@@ -22,7 +22,7 @@ class Tab {
         return `<tab id="${xmlEscape(this.id)}" title="${xmlEscape(this.title)}" ` +
             `colour="${xmlEscape(this.colour || '')}" index="${xmlEscape(this.index)}" ` +
             `cameraX="${this.cameraX}" cameraY="${this.cameraY}" ` +
-            `collapsed="${this.collapsed}" blocks="${xmlEscape(this.blocks.join(' '))}"></group>`;
+            `collapsed="${this.collapsed}" blocks="${xmlEscape(this.blocks.join(' '))}"></tab>`;
     }
 }
 
