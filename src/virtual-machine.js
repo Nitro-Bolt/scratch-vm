@@ -2529,6 +2529,7 @@ class VirtualMachine extends EventEmitter {
             .map(k => this.editingTarget.comments[k])
             .filter(c => c.blockId === null);
         const workspaceGroups = Object.values(this.editingTarget.groups || {});
+        const workspaceTabs = Object.values(this.editingTarget.tabs || {});
 
         const xmlString = `<xml xmlns="http://www.w3.org/1999/xhtml">
                             <variables>
@@ -2537,6 +2538,7 @@ class VirtualMachine extends EventEmitter {
                             </variables>
                             ${workspaceComments.map(c => c.toXML()).join()}
                             ${workspaceGroups.map(g => g.toXML()).join()}
+                            ${workspaceTabs.map(t => t.toXML()).join()}
                             ${this.editingTarget.blocks.toXML(this.editingTarget.comments)}
                         </xml>`;
 

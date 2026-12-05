@@ -10,6 +10,7 @@ const Sprite = require('../sprites/sprite');
 const Variable = require('../engine/variable');
 const Comment = require('../engine/comment');
 const Group = require('../engine/group');
+const Tab = require('../engine/tab');
 const MonitorRecord = require('../engine/monitor-record');
 const StageLayering = require('../engine/stage-layering');
 const log = require('../util/log');
@@ -627,6 +628,23 @@ const serializeGroups = function (groups) {
     return obj;
 };
 
+const serializeTabs = function (tabs) {
+    const obj = Object.create(null);
+    for (const tabId in tabs) {
+        if (!Object.prototype.hasOwnProperty.call(tabs, tabId)) continue;
+        const tab = tabs[tabId];
+        obj[tabId] = {
+            title: tab.title,
+            colour: tab.colour,
+            index: tab.index,
+            cameraX: tab.cameraX,
+            cameraY: tab.cameraY,
+            blocks: tab.blocks.slice()
+        };
+    }
+    return obj;
+};
+
 const serializeFolder = folder => ({
     id: folder.id,
     name: folder.name,
@@ -758,6 +776,7 @@ const serializeTarget = function (target, extensions, runtime) {
     [obj.blocks, targetExtensions] = serializeBlocks(target.blocks);
     obj.comments = serializeComments(target.comments);
     obj.groups = serializeGroups(target.groups);
+    obj.tabs = serializeTabs(target.tabs);
 
     // TODO remove this check/patch when (#1901) is fixed
     if (target.currentCostume < 0 || target.currentCostume >= target.costumes.length) {
@@ -1602,6 +1621,12 @@ const parseScratchObject = function (object, runtime, extensions, zip, assets) {
         for (const groupId in object.groups) {
             const newGroup = new Group(Object.assign({id: groupId}, object.groups[groupId]));
             target.groups[newGroup.id] = newGroup;
+        }
+    }
+    if (Object.prototype.hasOwnProperty.call(object, 'tabs')) {
+        for (const tabId in object.tabs) {
+            const newTab = new Tab(Object.assign({id: tabId}, object.tabs[tabId]));
+            target.tabs[newTab.id] = newTab;
         }
     }
     if (Object.prototype.hasOwnProperty.call(object, 'x')) {

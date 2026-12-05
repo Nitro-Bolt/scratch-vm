@@ -4,6 +4,7 @@ const Blocks = require('./blocks');
 const Variable = require('../engine/variable');
 const Comment = require('../engine/comment');
 const Group = require('../engine/group');
+const Tab = require('../engine/tab');
 const uid = require('../util/uid');
 const log = require('../util/log');
 const StringUtil = require('../util/string-util');
@@ -67,6 +68,11 @@ class Target extends EventEmitter {
          * Key is the group id.
          */
         this.groups = {};
+        /**
+         * Dictionary of tabs for this target.
+         * Key is the tab id.
+         */
+        this.tabs = {};
         /**
          * Dictionary of custom state for this target.
          * This can be used to store target-specific custom state for blocks which need it.
@@ -351,6 +357,14 @@ class Target extends EventEmitter {
     createGroup (state) {
         const group = new Group(state);
         this.groups[group.id] = group;
+    }
+
+    /**
+     * Create or replace an editor script tab.
+     */
+    createTab (state) {
+        const tab = new Tab(state);
+        this.tabs[tab.id] = tab;
     }
 
     /**

@@ -152,9 +152,14 @@ const compress = projectData => {
             }
         }
 
-        // Group membership must follow the rewritten block IDs.
+        // Group and tab membership must follow the rewritten block IDs.
+
         for (const group of Object.values(target.groups || {})) {
             group.blocks = group.blocks.map(id => pool.getNewId(id));
+        }
+
+        for (const tab of Object.values(target.tabs || {})) {
+            tab.blocks = tab.blocks.map(id => pool.getNewId(id));
         }
 
         target.blocks = newBlocks;

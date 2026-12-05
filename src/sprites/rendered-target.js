@@ -1109,6 +1109,16 @@ class RenderedTarget extends Target {
                     blocks: group.blocks.map(id => blockIds[id]).filter(Boolean)
                 });
             }
+            for (const tab of Object.values(this.tabs)) {
+                newTarget.createTab({
+                    title: tab.title,
+                    colour: tab.colour,
+                    index: tab.index,
+                    cameraX: tab.cameraX,
+                    cameraY: tab.cameraY,
+                    blocks: tab.blocks.map(id => blockIds[id]).filter(Boolean)
+                });
+            }
             delete newSprite._duplicateBlockIdMap;
             newTarget.updateAllDrawableProperties();
             return newTarget;
