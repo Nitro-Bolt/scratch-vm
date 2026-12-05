@@ -77,7 +77,7 @@ class Target extends EventEmitter {
         this.tabs = {
             [initialTabId]: new Tab({
                 title: "Main",
-                colour: "#636363",
+                colour: null,
                 index: 0,
                 cameraX: 0,
                 cameraY: 0,
