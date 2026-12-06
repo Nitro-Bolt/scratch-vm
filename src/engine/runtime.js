@@ -1103,6 +1103,20 @@ class Runtime extends EventEmitter {
     }
 
     /**
+     * Event name when workspace tab data for the current target has been changed.
+     */
+    static get WORKSPACE_TABS_UPDATE () {
+        return 'WORKSPACE_TABS_UPDATE';
+    }
+
+    /**
+     * Event name when the active workspace tab for the current target has been changed.
+     */
+    static get WORKSPACE_ACTIVE_TAB_UPDATE () {
+        return 'WORKSPACE_ACTIVE_TAB_UPDATE';
+    }
+
+    /**
      * How rapidly we try to step threads by default, in ms.
      */
     static get THREAD_STEP_INTERVAL () {

@@ -1,6 +1,7 @@
 const EventEmitter = require('events');
 
 const Blocks = require('./blocks');
+const Runtime = require('./runtime');
 const Variable = require('../engine/variable');
 const Comment = require('../engine/comment');
 const Group = require('../engine/group');
@@ -380,6 +381,16 @@ class Target extends EventEmitter {
     createTab (state) {
         const tab = new Tab(state);
         this.tabs[tab.id] = tab;
+        this.runtime.emit(Runtime.WORKSPACE_TABS_UPDATE, this.tabs);
+        this.activateTab(tab.id);
+    }
+
+    /**
+     * Activates an editor script tab.
+     */
+    activateTab (tabId) {
+        this.activeTab = tabId;
+        this.runtime.emit(Runtime.WORKSPACE_ACTIVE_TAB_UPDATE, tabId);
     }
 
     /**
