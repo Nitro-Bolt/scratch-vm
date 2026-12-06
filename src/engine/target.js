@@ -389,6 +389,7 @@ class Target extends EventEmitter {
      * Rename an editor script tab.
      */
     renameTab (tabId, name) {
+        if (name.trim().length === 0) return;
         this.tabs[tabId] = Object.assign(this.tabs[tabId], { title: name });
         this.runtime.emit(Runtime.WORKSPACE_TABS_UPDATE, this.tabs);
     }
