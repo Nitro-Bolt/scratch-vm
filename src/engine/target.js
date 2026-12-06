@@ -402,6 +402,18 @@ class Target extends EventEmitter {
     }
 
     /**
+     * Delete an editor script tab.
+     */
+    deleteTab (tabId) {
+        delete this.tabs[tabId];
+        if (this.activeTab === tabId) {
+            this.activateTab(Object.keys(this.tabs)[0]);
+            this.runtime.emit(Runtime.WORKSPACE_ACTIVE_TAB_UPDATE, this.activeTab);
+        }
+        this.runtime.emit(Runtime.WORKSPACE_TABS_UPDATE, this.tabs);
+    }
+
+    /**
      * Activates an editor script tab.
      */
     activateTab (tabId) {
