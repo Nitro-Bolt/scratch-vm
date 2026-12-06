@@ -777,7 +777,7 @@ const serializeTarget = function (target, extensions, runtime) {
     obj.comments = serializeComments(target.comments);
     obj.groups = serializeGroups(target.groups);
     obj.tabs = serializeTabs(target.tabs);
-    obj,activeTab = target.activeTab;
+    obj.activeTab = target.activeTab;
 
     // TODO remove this check/patch when (#1901) is fixed
     if (target.currentCostume < 0 || target.currentCostume >= target.costumes.length) {
