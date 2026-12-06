@@ -394,6 +394,14 @@ class Target extends EventEmitter {
     }
 
     /**
+     * Recolour an editor script tab.
+     */
+    recolourTab (tabId, colour) {
+        this.tabs[tabId] = Object.assign(this.tabs[tabId], { colour });
+        this.runtime.emit(Runtime.WORKSPACE_TABS_UPDATE, this.tabs);
+    }
+
+    /**
      * Activates an editor script tab.
      */
     activateTab (tabId) {
