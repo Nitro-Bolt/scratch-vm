@@ -1088,6 +1088,7 @@ class RenderedTarget extends Target {
             newTarget.rotationStyle = this.rotationStyle;
             newTarget.effects = JSON.parse(JSON.stringify(this.effects));
             newTarget.variables = this.duplicateVariables(newTarget.blocks);
+            newTarget.activeTab = this.activeTab;
             const blockIds = newSprite._duplicateBlockIdMap || {};
             for (const comment of Object.values(this.comments)) {
                 const blockId = comment.blockId ? blockIds[comment.blockId] : null;
@@ -1109,10 +1110,12 @@ class RenderedTarget extends Target {
                     blocks: group.blocks.map(id => blockIds[id]).filter(Boolean)
                 });
             }
+            newTarget.tabs = {};
             for (const tab of Object.values(this.tabs)) {
                 newTarget.createTab({
                     title: tab.title,
                     colour: tab.colour,
+                    id: tab.id,
                     index: tab.index,
                     cameraX: tab.cameraX,
                     cameraY: tab.cameraY,

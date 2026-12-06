@@ -777,6 +777,7 @@ const serializeTarget = function (target, extensions, runtime) {
     obj.comments = serializeComments(target.comments);
     obj.groups = serializeGroups(target.groups);
     obj.tabs = serializeTabs(target.tabs);
+    obj,activeTab = target.activeTab;
 
     // TODO remove this check/patch when (#1901) is fixed
     if (target.currentCostume < 0 || target.currentCostume >= target.costumes.length) {
@@ -1624,10 +1625,14 @@ const parseScratchObject = function (object, runtime, extensions, zip, assets) {
         }
     }
     if (Object.prototype.hasOwnProperty.call(object, 'tabs')) {
+        target.tabs = {};
         for (const tabId in object.tabs) {
             const newTab = new Tab(Object.assign({id: tabId}, object.tabs[tabId]));
-            target.tabs[newTab.id] = newTab;
+            target.tabs[tabId] = newTab;
         }
+    }
+    if (Object.prototype.hasOwnProperty.call(object, 'activeTab')) {
+        target.activeTab = object.activeTab;
     }
     if (Object.prototype.hasOwnProperty.call(object, 'x')) {
         target.x = object.x;
