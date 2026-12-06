@@ -1218,6 +1218,8 @@ class RenderedTarget extends Target {
             rotationStyle: this.rotationStyle,
             comments: this.comments,
             groups: this.groups,
+            tabs: this.tabs,
+            activeTab: this.activeTab,
             blocks: this.blocks._blocks,
             variables: this.variables,
             costumes: costumes,
