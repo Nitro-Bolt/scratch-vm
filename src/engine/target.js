@@ -382,7 +382,15 @@ class Target extends EventEmitter {
         const tab = new Tab(state);
         this.tabs[tab.id] = tab;
         this.runtime.emit(Runtime.WORKSPACE_TABS_UPDATE, this.tabs);
-        this.activateTab(tab.id);
+        return tab.id;
+    }
+
+    /**
+     * Rename an editor script tab.
+     */
+    renameTab (tabId, name) {
+        this.tabs[tabId] = Object.assign(this.tabs[tabId], { title: name });
+        this.runtime.emit(Runtime.WORKSPACE_TABS_UPDATE, this.tabs);
     }
 
     /**
