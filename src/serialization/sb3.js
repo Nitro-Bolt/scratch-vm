@@ -24,6 +24,7 @@ const CustomTypes = require('../extension-support/custom-types');
 const {loadCostume} = require('../import/load-costume.js');
 const {loadSound} = require('../import/load-sound.js');
 const {deserializeCostume, deserializeSound, deserializeAsset} = require('./deserialize-assets.js');
+const JSZip = require('@turbowarp/jszip');
 
 const hasOwnProperty = Object.prototype.hasOwnProperty;
 
@@ -1935,6 +1936,22 @@ const deserialize = async function (json, runtime, zip, isSingleSprite) {
         const parsedProjectOptions = json.projectOptions ? ExtendedJSON.parse(json.projectOptions) : null;
         if (typeof runtime._storedProjectOptions === 'undefined' || runtime._storedProjectOptions === null) {
             runtime._storedProjectOptions = parsedProjectOptions;
+        }
+
+        // nb: Import packager assets
+        runtime._packagerAssets = {
+            icon: null,
+            loading: null,
+            cursor: null
+        }
+        if (zip) {
+            const iconPath = Object.keys(zip.files).filter(file => file.match(/^icon\.(png|jpg|jpeg|bmp|svg|ico)$/i));
+            const loadingPath = Object.keys(zip.files).filter(file => file.match(/^loading\.(png|jpg|jpeg|bmp|svg|ico)$/i));
+            const cursorPath = Object.keys(zip.files).filter(file => file.match(/^cursor\.(png|jpg|jpeg|bmp|svg|ico)$/i));
+
+            if (iconPath) zip.files[iconPath]?.async('arraybuffer').then(data => runtime.setPackagerAsset('icon', iconPath.slice(iconPath.lastIndexOf('.') + 1), data));
+            if (loadingPath) zip.files[loadingPath]?.async('arraybuffer').then(data => runtime.setPackagerAsset('loading', loadingPath.slice(loadingPath.lastIndexOf('.') + 1), data));
+            if (cursorPath) zip.files[cursorPath]?.async('arraybuffer').then(data => runtime.setPackagerAsset('cursor', cursorPath.slice(cursorPath.lastIndexOf('.') + 1), data));
         }
     }
 

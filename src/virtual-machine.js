@@ -190,6 +190,9 @@ class VirtualMachine extends EventEmitter {
         this.runtime.on(Runtime.COMPILER_OPTIONS_CHANGED, compilerOptions => {
             this.emit(Runtime.COMPILER_OPTIONS_CHANGED, compilerOptions);
         });
+        this.runtime.on(Runtime.PACKAGER_OPTIONS_CHANGED, packagerOptions => {
+            this.emit(Runtime.PACKAGER_OPTIONS_CHANGED, packagerOptions);
+        });
         this.runtime.on(Runtime.FRAMERATE_CHANGED, framerate => {
             this.emit(Runtime.FRAMERATE_CHANGED, framerate);
         });
@@ -338,6 +341,10 @@ class VirtualMachine extends EventEmitter {
 
     setCompilerOptions (compilerOptions) {
         this.runtime.setCompilerOptions(compilerOptions);
+    }
+
+    setPackagerOptions (packagerOptions) {
+        this.runtime.setPackagerOptions(packagerOptions);
     }
 
     setStageSize (width, height) {
@@ -656,9 +663,11 @@ class VirtualMachine extends EventEmitter {
                 .concat(target.sprite.assets.map(asset => asset.asset))
         ), []);
         const fonts = this.runtime.fontManager.serializeAssets();
+        const packagerAssets = this.runtime.serializePackagerAssets();
         return [
             ...costumesSoundsAndAssets,
-            ...fonts
+            ...fonts,
+            ...packagerAssets
         ];
     }
 
@@ -674,11 +683,13 @@ class VirtualMachine extends EventEmitter {
             fileName: `${asset.assetId}.${asset.dataFormat}`,
             fileContent: asset.data
         }));
+        const packagerDescs = this.runtime.serializePackagerAssets();
         return [
             ...costumeDescs,
             ...soundDescs,
             ...assetDescs,
-            ...fontDescs
+            ...fontDescs,
+            ...packagerDescs
         ];
     }
 

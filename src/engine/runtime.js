@@ -557,6 +557,13 @@ class Runtime extends EventEmitter {
             warpTimer: false
         };
 
+        this.packagerOptions = {};
+        this._packagerAssets = {
+            icon: null,
+            loading: null,
+            cursor: null
+        };
+
         this.debug = false;
 
         this._lastStepTime = Date.now();
@@ -728,6 +735,14 @@ class Runtime extends EventEmitter {
      */
     static get COMPILER_OPTIONS_CHANGED () {
         return 'COMPILER_OPTIONS_CHANGED';
+    }
+
+    /**
+     * Event name for project options changing.
+     * @const {string}
+     */
+    static get PACKAGER_OPTIONS_CHANGED () {
+        return 'PACKAGER_OPTIONS_CHANGED';
     }
 
     /**
@@ -3555,6 +3570,15 @@ class Runtime extends EventEmitter {
     }
 
     /**
+     * nb: Update packager options
+     * @param {*} packagerOptions New options
+     */
+    setPackagerOptions (packagerOptions) {
+        this.packagerOptions = Object.assign({}, this.packagerOptions, packagerOptions);
+        this.emit(Runtime.PACKAGER_OPTIONS_CHANGED, this.packagerOptions);
+    }
+
+    /**
      * Change width and height of stage. This will also inform the renderer of the new stage size.
      * @param {number} width New stage width
      * @param {number} height New stage height
@@ -3775,6 +3799,7 @@ class Runtime extends EventEmitter {
         return {
             framerate: this.frameLoop.framerate,
             runtimeOptions: this.runtimeOptions,
+            packagerOptions: this.packagerOptions,
             compilerOptions: {
                 catchErrors: this.compilerOptions.catchErrors
             },
@@ -3810,6 +3835,40 @@ class Runtime extends EventEmitter {
         this._storedProjectOptions = this.generateDifferingProjectOptions();
 
         this.emitProjectChanged();
+    }
+
+    removePackagerAsset (key) {
+        this._packagerAssets[key] = null;
+    }
+
+    setPackagerAsset (key, dataFormat, data) {
+        this._packagerAssets[key] = {
+            dataFormat,
+            data
+        };
+    }
+
+    serializePackagerAssets () {
+        const assets = [];
+        if (this._packagerAssets.icon) {
+            assets.push({
+                fileName: `icon.${this._packagerAssets.icon.dataFormat}`,
+                fileContent: this._packagerAssets.icon.data
+            });
+        }
+        if (this._packagerAssets.loading) {
+            assets.push({
+                fileName: `loading.${this._packagerAssets.loading.dataFormat}`,
+                fileContent: this._packagerAssets.loading.data
+            });
+        }
+        if (this._packagerAssets.cursor) {
+            assets.push({
+                fileName: `cursor.${this._packagerAssets.cursor.dataFormat}`,
+                fileContent: this._packagerAssets.cursor.data
+            });
+        }
+        return assets;
     }
 
     /**
