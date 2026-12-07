@@ -553,6 +553,7 @@ class Runtime extends EventEmitter {
 
         this.compilerOptions = {
             enabled: true,
+            catchErrors: true,
             warpTimer: false
         };
 
@@ -2377,7 +2378,7 @@ class Runtime extends EventEmitter {
                 return blockFilterIncludesTarget && !block.info.hideFromPalette;
             });
 
-            const colorXML = `colour="${xmlEscape(color1)}" secondaryColour="${xmlEscape(color2)}"`;
+            const colorXML = `colour="${xmlEscape(color1)}" secondaryColour="${xmlEscape(color2 || '#000000')}"`;
 
             // Use a menu icon if there is one. Otherwise, use the block icon. If there's no icon,
             // the category menu will show its default colored circle.
@@ -3779,8 +3780,10 @@ class Runtime extends EventEmitter {
         if (parsed.runtimeOptions) {
             this.setRuntimeOptions(parsed.runtimeOptions);
         }
-        if (parsed.packagerOptions) {
-            this.setPackagerOptions(parsed.packagerOptions);
+        if (parsed.compilerOptions && typeof parsed.compilerOptions.catchErrors === 'boolean') {
+            this.setCompilerOptions({
+                catchErrors: parsed.compilerOptions.catchErrors
+            });
         }
         if (parsed.hq && this.renderer) {
             this.renderer.setUseHighQualityRender(true);
@@ -3797,6 +3800,9 @@ class Runtime extends EventEmitter {
             framerate: this.frameLoop.framerate,
             runtimeOptions: this.runtimeOptions,
             packagerOptions: this.packagerOptions,
+            compilerOptions: {
+                catchErrors: this.compilerOptions.catchErrors
+            },
             interpolation: this.interpolationEnabled,
             turbo: this.turboMode,
             hq: this.renderer ? this.renderer.useHighQualityRender : false,

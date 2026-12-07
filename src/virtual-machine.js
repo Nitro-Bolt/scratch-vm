@@ -806,15 +806,15 @@ class VirtualMachine extends EventEmitter {
      */
     async _loadExtensions (extensionIDs, extensionURLs = new Map()) {
         const defaultExtensionURLs = require('./extension-support/tw-default-extension-urls');
-        const extensionPromises = [];
+        const builtinExtensionIDs = [];
+        const customExtensionIDs = [];
+        const customExtensionURLs = [];
         for (const extensionID of extensionIDs) {
             if (this.extensionManager.isExtensionLoaded(extensionID)) {
                 // Already loaded
             } else if (this.extensionManager.isBuiltinExtension(extensionID)) {
-                // Builtin extension
-                this.extensionManager.loadExtensionIdSync(extensionID);
+                builtinExtensionIDs.push(extensionID);
             } else {
-                // Custom extension
                 let url = extensionURLs.get(extensionID);
                 if (!url && Object.prototype.hasOwnProperty.call(defaultExtensionURLs, extensionID)) {
                     url = defaultExtensionURLs[extensionID];
@@ -822,14 +822,25 @@ class VirtualMachine extends EventEmitter {
                 if (!url) {
                     throw new Error(`Unknown extension: ${extensionID}`);
                 }
-                if (await this.securityManager.canLoadExtensionFromProject(url)) {
-                    extensionPromises.push(this.extensionManager.loadExtensionURL(url));
-                } else {
-                    throw new Error(`Permission to load extension denied: ${extensionID}`);
-                }
+                customExtensionIDs.push(extensionID);
+                customExtensionURLs.push(url);
             }
         }
-        return Promise.all(extensionPromises);
+
+        // Ask about every custom extension concurrently, before loading any of them, so that the
+        // security manager can combine them into a single prompt if it wants to.
+        const permissions = await Promise.all(
+            customExtensionURLs.map(url => this.securityManager.canLoadExtensionFromProject(url))
+        );
+        const deniedExtensionIDs = customExtensionIDs.filter((_, i) => !permissions[i]);
+        if (deniedExtensionIDs.length > 0) {
+            throw new Error(`Permission to load extension denied: ${deniedExtensionIDs.join(', ')}`);
+        }
+
+        for (const extensionID of builtinExtensionIDs) {
+            this.extensionManager.loadExtensionIdSync(extensionID);
+        }
+        return Promise.all(customExtensionURLs.map(url => this.extensionManager.loadExtensionURL(url)));
     }
 
     /**
@@ -1029,6 +1040,48 @@ class VirtualMachine extends EventEmitter {
     }
 
     /**
+     * Replace a costume while preserving its name, index, and folder.
+     * @param {string} md5ext - the MD5 and extension of the replacement costume.
+     * @param {!object} costumeObject Object representing the replacement costume.
+     * @param {!int} costumeIndex Index of the costume to replace.
+     * @param {string} optTargetId The target containing the costume, or the editing target if omitted.
+     * @param {string} optVersion Asset format version passed to the costume loader.
+     * @returns {Promise<void>} A promise that resolves after the costume is replaced.
+     */
+    replaceCostume (md5ext, costumeObject, costumeIndex, optTargetId, optVersion) {
+        const target = optTargetId ? this.runtime.getTargetById(optTargetId) : this.editingTarget;
+        const originalCostume = target && target.getCostumes()[costumeIndex];
+        if (!target || !originalCostume) {
+            return Promise.reject(new Error('Costume not found'));
+        }
+
+        return loadCostume(md5ext, costumeObject, this.runtime, optVersion).then(() => {
+            if (target.sprite.clones.length === 0 || target.getCostumes()[costumeIndex] !== originalCostume) {
+                if (this.runtime.renderer && typeof costumeObject.skinId === 'number') {
+                    this.runtime.renderer.destroySkin(costumeObject.skinId);
+                }
+                throw new Error('Costume is no longer available');
+            }
+
+            costumeObject.name = originalCostume.name;
+            costumeObject.folderId = originalCostume.folderId;
+            target.sprite.costumes[costumeIndex] = costumeObject;
+
+            for (const clone of target.sprite.clones) {
+                if (clone.currentCostume === costumeIndex) {
+                    clone.setCostume(costumeIndex);
+                }
+            }
+
+            if (this.runtime.renderer && typeof originalCostume.skinId === 'number') {
+                this.runtime.renderer.destroySkin(originalCostume.skinId);
+            }
+            this.emitTargetsUpdate();
+            this.runtime.emitProjectChanged();
+        });
+    }
+
+    /**
      * Duplicate the costume at the given index. Add it at that index + 1.
      * @param {!int} costumeIndex Index of costume to duplicate
      * @returns {?Promise} - a promise that resolves when the costume has been decoded and added
@@ -1116,6 +1169,42 @@ class VirtualMachine extends EventEmitter {
         }
         // If the target cannot be found by id, return a rejected promise
         return Promise.reject(new Error(`No target with ID: ${optTargetId}`));
+    }
+
+    /**
+     * Replace a sound while preserving its name, index, and folder.
+     * @param {!object} soundObject Object representing the replacement sound.
+     * @param {!int} soundIndex Index of the sound to replace.
+     * @param {string} optTargetId The target containing the sound, or the editing target if omitted.
+     * @returns {Promise<void>} A promise that resolves after the sound is replaced.
+     */
+    replaceSound (soundObject, soundIndex, optTargetId) {
+        const target = optTargetId ? this.runtime.getTargetById(optTargetId) : this.editingTarget;
+        const originalSound = target && target.getSounds()[soundIndex];
+        if (!target || !originalSound) {
+            return Promise.reject(new Error('Sound not found'));
+        }
+
+        const soundBank = target.sprite.soundBank;
+        return loadSound(soundObject, this.runtime, soundBank).then(() => {
+            if (target.sprite.clones.length === 0 || target.getSounds()[soundIndex] !== originalSound) {
+                if (soundBank && typeof soundObject.soundId === 'string' &&
+                    typeof soundBank.removeSoundPlayer === 'function') {
+                    soundBank.removeSoundPlayer(soundObject.soundId);
+                }
+                throw new Error('Sound is no longer available');
+            }
+
+            soundObject.name = originalSound.name;
+            soundObject.folderId = originalSound.folderId;
+            target.sprite.sounds[soundIndex] = soundObject;
+            if (soundBank && typeof originalSound.soundId === 'string' &&
+                typeof soundBank.removeSoundPlayer === 'function') {
+                soundBank.removeSoundPlayer(originalSound.soundId);
+            }
+            this.emitTargetsUpdate();
+            this.runtime.emitProjectChanged();
+        });
     }
 
     /**
@@ -1235,6 +1324,36 @@ class VirtualMachine extends EventEmitter {
         }
         // If the target cannot be found by id, return a rejected promise
         return Promise.reject(new Error(`No target with ID: ${optTargetId}`));
+    }
+
+    /**
+     * Replace an asset while preserving its name, index, and folder.
+     * @param {!object} assetObject Object representing the replacement asset.
+     * @param {!int} assetIndex Index of the asset to replace.
+     * @param {string} optTargetId The target containing the asset, or the editing target if omitted.
+     * @returns {Promise<void>} A promise that resolves after the asset is replaced.
+     */
+    replaceAsset (assetObject, assetIndex, optTargetId) {
+        const target = optTargetId ? this.runtime.getTargetById(optTargetId) : this.editingTarget;
+        const originalAsset = target && target.getAssets()[assetIndex];
+        if (!target || !originalAsset) {
+            return Promise.reject(new Error('Asset not found'));
+        }
+
+        return loadAsset(assetObject, this.runtime).then(loadedAsset => {
+            if (!loadedAsset || !loadedAsset.asset) {
+                throw new Error(`Could not load asset: ${assetObject.md5}`);
+            }
+            if (target.sprite.clones.length === 0 || target.getAssets()[assetIndex] !== originalAsset) {
+                throw new Error('Asset is no longer available');
+            }
+
+            loadedAsset.name = originalAsset.name;
+            loadedAsset.folderId = originalAsset.folderId;
+            target.sprite.assets[assetIndex] = loadedAsset;
+            this.emitTargetsUpdate();
+            this.runtime.emitProjectChanged();
+        });
     }
 
     /**
@@ -1695,6 +1814,61 @@ class VirtualMachine extends EventEmitter {
         if (!membershipChanged && !orderChanged) return false;
         item.folderId = normalizedFolderId;
         if (membershipChanged && oldFolderId) this._removeFolderIfEmpty(oldFolderId);
+        this.emitTargetsUpdate();
+        return true;
+    }
+
+    /**
+     * Move several target-owned assets as one ordered group.
+     * @param {'costume'|'sound'|'asset'} kind item kind
+     * @param {string} targetId target owning the items
+     * @param {Array<number>} itemIndices item indices in their current order
+     * @param {?string} folderId destination folder, or null for the root
+     * @param {number=} newIndex destination in the collection before removal
+     * @returns {boolean} true when the collection changed
+     */
+    setItemsFolder (kind, targetId, itemIndices, folderId, newIndex) {
+        const target = this.runtime.getTargetById(targetId);
+        if (!target || !target.isOriginal) throw new Error('Target does not exist.');
+        if (!Array.isArray(itemIndices)) throw new Error('Folder item indices must be an array.');
+        if (typeof newIndex !== 'undefined' && !Number.isFinite(newIndex)) {
+            throw new Error('Folder item destination must be finite.');
+        }
+        const collections = {
+            costume: target.getCostumes(),
+            sound: target.getSounds(),
+            asset: target.getAssets()
+        };
+        const items = collections[kind];
+        if (!items) throw new Error('Unsupported folder item kind.');
+        const normalizedIndices = itemIndices.filter((index, position) =>
+            Number.isInteger(index) && index >= 0 && index < items.length && itemIndices.indexOf(index) === position
+        ).sort((first, second) => first - second);
+        if (normalizedIndices.length === 0) return false;
+        const normalizedFolderId = folderId || null;
+        if (normalizedFolderId) {
+            const folder = this.runtime.projectFolders.find(candidate => candidate.id === normalizedFolderId);
+            if (!folder || folder.kind !== kind || folder.scopeId !== targetId) {
+                throw new Error('Folder does not exist in this item scope.');
+            }
+        }
+        const selectedItems = normalizedIndices.map(index => items[index]);
+        const oldFolderIds = selectedItems.map(item => item.folderId).filter((id, index, ids) =>
+            id && ids.indexOf(id) === index
+        );
+        selectedItems.forEach(item => {
+            item.folderId = normalizedFolderId;
+        });
+        if (typeof newIndex !== 'undefined') {
+            const selectedCostume = kind === 'costume' ? items[target.currentCostume] : null;
+            const remainingItems = items.filter(item => !selectedItems.includes(item));
+            const insertionIndex = Math.max(0, Math.min(remainingItems.length,
+                Math.trunc(newIndex)));
+            remainingItems.splice(insertionIndex, 0, ...selectedItems);
+            target.sprite[`${kind}s`] = remainingItems;
+            if (selectedCostume) target.currentCostume = remainingItems.indexOf(selectedCostume);
+        }
+        oldFolderIds.filter(id => id !== normalizedFolderId).forEach(id => this._removeFolderIfEmpty(id));
         this.emitTargetsUpdate();
         return true;
     }
@@ -2322,6 +2496,10 @@ class VirtualMachine extends EventEmitter {
      * of the current editing target's blocks.
      */
     emitWorkspaceUpdate () {
+        if (this.listenerCount('workspaceUpdate') === 0) {
+            return;
+        }
+
         // Create a list of broadcast message Ids according to the stage variables
         const stageVariables = this.runtime.getTargetForStage().variables;
         let messageIds = [];

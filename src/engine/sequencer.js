@@ -209,8 +209,8 @@ class Sequencer {
                 thread.warpTimer = new Timer();
                 thread.warpTimer.start();
             }
-            // Execute the current block with error catching.
-            try {
+            // Execute the current block without intercepting errors when requested.
+            if (this.runtime.compilerOptions.catchErrors === false) {
                 if (this.runtime.profiler !== null) {
                     if (executeProfilerId === -1) {
                         executeProfilerId = this.runtime.profiler.idByName(executeProfilerFrame);
@@ -224,12 +224,28 @@ class Sequencer {
                 } else {
                     execute(this, thread);
                 }
-            } catch (error) {
-                thread.status = Thread.STATUS_DONE;
-                console.warn(this.toString(), error);
-                const bottomBlockId = thread.getBottomBlockId();
-                this.runtime.visualReport(thread.target, bottomBlockId, String(error), true);
-                return;
+            } else {
+                try {
+                    if (this.runtime.profiler !== null) {
+                        if (executeProfilerId === -1) {
+                            executeProfilerId = this.runtime.profiler.idByName(executeProfilerFrame);
+                        }
+
+                        // Increment the number of times execute is called.
+                        this.runtime.profiler.increment(executeProfilerId);
+                    }
+                    if (thread.target === null) {
+                        this.retireThread(thread);
+                    } else {
+                        execute(this, thread);
+                    }
+                } catch (error) {
+                    thread.status = Thread.STATUS_DONE;
+                    console.warn(this.toString(), error);
+                    const bottomBlockId = thread.getBottomBlockId();
+                    this.runtime.visualReport(thread.target, bottomBlockId, String(error), true);
+                    return;
+                }
             }
             thread.blockGlowInFrame = currentBlockId;
             // If the thread has yielded or is waiting, yield to other threads.
@@ -339,8 +355,9 @@ class Sequencer {
      * @param {!Thread} thread Thread object to step to procedure.
      * @param {!string} procedureCode Procedure code of procedure to step to.
      * @param {boolean=} isGlobal If true, resolve globally scoped procedures.
+     * @param {boolean=} runInParent If true, execute on the definition's target.
      */
-    stepToProcedure (thread, procedureCode, isGlobal) {
+    stepToProcedure (thread, procedureCode, isGlobal, runInParent) {
         let definition = null;
         let definitionTarget = thread.target;
 
@@ -368,6 +385,14 @@ class Sequencer {
         if (!definition) {
             return;
         }
+        if (runInParent && !definitionTarget.isOriginal) {
+            for (const target of this.runtime.targets) {
+                if (target && target.isOriginal && target.blocks === definitionTarget.blocks) {
+                    definitionTarget = target;
+                    break;
+                }
+            }
+        }
         // Check if the call is recursive.
         // If so, set the thread to yield after pushing.
         const isRecursive = thread.isRecursiveCall(procedureCode);
@@ -383,6 +408,10 @@ class Sequencer {
         if (definitionTarget !== thread.target) {
             const procedureFrame = thread.peekStackFrame();
             procedureFrame.returnToBlockContainer = thread.blockContainer || thread.target.blocks;
+            if (runInParent) {
+                procedureFrame.returnToTarget = thread.target;
+                thread.target = definitionTarget;
+            }
             thread.blockContainer = definitionTarget.blocks;
         }
         // In known warp-mode threads, only yield when time is up.
