@@ -796,7 +796,9 @@ class JSGenerator {
             if (node.count === 0) return '0';
             /** @type {IntermediateInput[]} */
             const operands = node.operands;
-            return `(${operands.map(o => this.descendInput(o)).join(' ** ')})`;
+            return operands
+                .map(operand => this.descendInput(operand))
+                .reduce((left, right) => `(${left} ** ${right})`);
         }
         case InputOpcode.OP_AND_EXTENDABLE: {
             if (node.count === 0) return 'true';
