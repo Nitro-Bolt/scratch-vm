@@ -695,6 +695,8 @@ class ScriptTreeGenerator {
             return new IntermediateInput(InputOpcode.LOOKS_COSTUME_NAME, InputType.STRING);
         case 'looks_size':
             return new IntermediateInput(InputOpcode.LOOKS_SIZE_GET, InputType.NUMBER_POS | InputType.NUMBER_ZERO);
+        case 'looks_visible':
+            return new IntermediateInput(InputOpcode.LOOKS_VISIBLE_GET, InputType.BOOLEAN);
 
         case 'motion_direction':
             return new IntermediateInput(InputOpcode.MOTION_DIRECTION_GET, InputType.NUMBER_REAL);
@@ -1541,6 +1543,10 @@ class ScriptTreeGenerator {
             });
         case 'looks_show':
             return new IntermediateStackBlock(StackOpcode.LOOKS_SHOW);
+        case 'looks_setvisible':
+            return new IntermediateStackBlock(StackOpcode.LOOKS_SETVISIBLE, {
+                set: this.descendInputOfBlock(block, 'SET').toType(InputType.BOOLEAN)
+            });
         case 'looks_switchbackdropto':
             return new IntermediateStackBlock(StackOpcode.LOOKS_BACKDROP_SET, {
                 backdrop: this.descendInputOfBlock(block, 'BACKDROP', true)
@@ -1854,6 +1860,10 @@ class ScriptTreeGenerator {
         case 'sensing_setdragmode':
             return new IntermediateStackBlock(StackOpcode.SENSING_SET_DRAG_MODE, {
                 draggable: block.fields.DRAG_MODE.value === 'draggable'
+            });
+        case 'sensing_setdraggable':
+            return new IntermediateStackBlock(StackOpcode.SENSING_SET_DRAGGABLE, {
+                set: this.descendInputOfBlock(block, 'SET').toType(InputType.BOOLEAN)
             });
 
         default: {

@@ -175,6 +175,7 @@ const StackOpcode = {
     LOOKS_LAYER_BACK: 'looks.goToBack',
     LOOKS_HIDE: 'looks.hide',
     LOOKS_SHOW: 'looks.show',
+    LOOKS_SETVISIBLE: 'looks.setVisible',
     LOOKS_BACKDROP_NEXT: 'looks.nextBackdrop',
     LOOKS_BACKDROP_SET: 'looks.switchBackdrop',
     LOOKS_COSTUME_NEXT: 'looks.nextCostume',
@@ -244,6 +245,7 @@ const StackOpcode = {
 
     SENSING_TIMER_RESET: 'timer.reset',
     SENSING_SET_DRAG_MODE: 'sensing.setDragMode',
+    SENSING_SET_DRAGGABLE: 'sensing.setDraggable',
 
     PROCEDURE_SET_PARAM: 'procedures.setParam',
     PROCEDURE_RETURN: 'procedures.return',
@@ -283,6 +285,7 @@ const InputOpcode = {
     LOOKS_COSTUME_NUMBER: 'looks.costumeNumber',
     LOOKS_COSTUME_NAME: 'looks.costumeName',
     LOOKS_SIZE_GET: 'looks.size',
+    LOOKS_VISIBLE_GET: 'looks.visible',
 
     VAR_GET: 'var.get',
 

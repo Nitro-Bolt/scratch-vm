@@ -629,6 +629,8 @@ class JSGenerator {
             return 'target.getCostumes()[target.currentCostume].name';
         case InputOpcode.LOOKS_COSTUME_NUMBER:
             return '(target.currentCostume + 1)';
+        case InputOpcode.LOOKS_VISIBLE_GET:
+            return 'target.visible';
 
         case InputOpcode.MOTION_DIRECTION_GET:
             return 'target.direction';
@@ -1455,6 +1457,10 @@ class JSGenerator {
             this.source += 'target.setVisible(true);\n';
             this.source += 'runtime.ext_scratch3_looks._renderBubble(target);\n';
             break;
+        case StackOpcode.LOOKS_SETVISIBLE:
+            this.source += `target.setVisible(${this.descendInput(node.set)});\n`;
+            this.source += 'runtime.ext_scratch3_looks._renderBubble(target);\n';
+            break;
         case StackOpcode.LOOKS_BACKDROP_SET:
             this.source += `runtime.ext_scratch3_looks._setBackdrop(stage, ${this.descendInput(node.backdrop)});\n`;
             break;
@@ -1741,8 +1747,10 @@ class JSGenerator {
             this.source += 'runtime.ioDevices.clock.resetProjectTimer();\n';
             break;
         case StackOpcode.SENSING_SET_DRAG_MODE:
-            console.log(node);
             this.source += `target.setDraggable(${node.draggable});\n`;
+            break;
+        case StackOpcode.SENSING_SET_DRAGGABLE:
+            this.source += `target.setDraggable(${this.descendInput(node.set)});\n`;
             break;
 
         case StackOpcode.DEBUGGER:

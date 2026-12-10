@@ -296,6 +296,8 @@ class Scratch3LooksBlocks {
             looks_thinkforsecs: this.thinkforsecs,
             looks_show: this.show,
             looks_hide: this.hide,
+            looks_setvisible: this.setVisible,
+            looks_visible: this.getVisible,
             looks_hideallsprites: () => {}, // legacy no-op block
             looks_switchcostumeto: this.switchCostume,
             looks_switchbackdropto: this.switchBackdrop,
@@ -322,6 +324,10 @@ class Scratch3LooksBlocks {
             looks_size: {
                 isSpriteSpecific: true,
                 getId: targetId => `${targetId}_size`
+            },
+            looks_visible: {
+                isSpriteSpecific: true,
+                getId: targetId => `${targetId}_visible`
             },
             looks_costumenumbername: {
                 isSpriteSpecific: true,
@@ -389,6 +395,15 @@ class Scratch3LooksBlocks {
     hide (args, util) {
         util.target.setVisible(false);
         this._renderBubble(util.target);
+    }
+
+    setVisible (args, util) {
+        util.target.setVisible(Cast.toBoolean(args.SET));
+        this._renderBubble(util.target);
+    }
+
+    getVisible (args, util) {
+        return util.target.visible;
     }
 
     /**
