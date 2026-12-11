@@ -375,6 +375,7 @@ const InputOpcode = {
     SENSING_COLOR_TOUCHING_COLOR: 'sensing.colorTouchingColor',
     SENSING_LOUDNESS: 'sensing.loudness',
     SENSING_LOUD: 'sensing.loud',
+    SENSING_GETDRAGGABLE: 'sensing.getDraggable',
     SENSING_TIME_YEAR: 'sensing.year',
     SENSING_TIME_MONTH: 'sensing.month',
     SENSING_TIME_DATE: 'sensing.date',

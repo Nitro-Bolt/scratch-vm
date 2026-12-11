@@ -64,6 +64,7 @@ class Scratch3SensingBlocks {
             sensing_mousey: this.getMouseY,
             sensing_setdragmode: this.setDragMode,
             sensing_setdraggable: this.setDraggable,
+            sensing_getdraggable: this.getDraggable,
             sensing_mousedown: this.getMouseDown,
             sensing_keypressed: this.getKeyPressed,
             sensing_current: this.current,
@@ -229,6 +230,10 @@ class Scratch3SensingBlocks {
 
     setDraggable (args, util) {
         util.target.setDraggable(Cast.toBoolean(args.SET));
+    }
+
+    getDraggable (args, util) {
+        return util.target.draggable;
     }
 
     getTimer (args, util) {

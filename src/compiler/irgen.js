@@ -1119,6 +1119,8 @@ class ScriptTreeGenerator {
             return new IntermediateInput(InputOpcode.SENSING_LOUD, InputType.BOOLEAN);
         case 'sensing_online':
             return new IntermediateInput(InputOpcode.SENSING_ONLINE, InputType.BOOLEAN);
+        case 'sensing_getdraggable':
+            return new IntermediateInput(InputOpcode.SENSING_GETDRAGGABLE, InputType.BOOLEAN);
 
         case 'sound_sounds_menu':
             // This menu is special compared to other menus -- it actually has an opcode function.

@@ -995,6 +995,8 @@ class JSGenerator {
             }
             return 'true';
         }
+        case InputOpcode.SENSING_GETDRAGGABLE:
+            return 'target.draggable';
 
         case InputOpcode.SOUND_VOLUME:
             return 'target.volume';
