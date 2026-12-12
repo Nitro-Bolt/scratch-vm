@@ -339,7 +339,7 @@ class Blocks {
      */
     static normalizeProcedureDefaults (proccode, names, ids, defaults) {
         const paramTypes = [];
-        const regex = /%([nbdoamscr])/g;
+        const regex = /%([nbdoamsfc])/g;
         let match;
         while ((match = regex.exec(proccode)) !== null) {
             paramTypes.push(match[1]);
@@ -1111,7 +1111,7 @@ class Blocks {
         }
 
         const argumentTypes = [];
-        const argumentPattern = /(?:^|[^\\])%([nbdoamscr])/g;
+        const argumentPattern = /(?:^|[^\\])%([nbdoamsfc])/g;
         let match;
         while ((match = argumentPattern.exec(mutation.proccode || ''))) {
             argumentTypes.push(match[1]);
