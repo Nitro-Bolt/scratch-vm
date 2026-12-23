@@ -963,7 +963,7 @@ const serialize = function (runtime, targetId, {allowOptimization = true, preser
 
     const projectOptions = runtime.generateDifferingProjectOptions();
     if (Object.keys(projectOptions).length > 0) {
-        obj.projectOptions = ExtendedJSON.stringify(projectOptions);
+        obj.projectOptions = projectOptions;
     }
 
     // Assemble metadata
@@ -1933,7 +1933,7 @@ const deserialize = async function (json, runtime, zip, isSingleSprite) {
                 parentId: typeof folder.parentId === 'string' ? folder.parentId : null,
                 _isOpen: folder.isOpen !== false
             })) : [];
-        const parsedProjectOptions = json.projectOptions ? ExtendedJSON.parse(json.projectOptions) : null;
+        const parsedProjectOptions = json.projectOptions ? typeof json.projectOptions === "string" ? ExtendedJSON.parse(json.projectOptions) : json.projectOptions : null;
         if (typeof runtime._storedProjectOptions === 'undefined' || runtime._storedProjectOptions === null) {
             runtime._storedProjectOptions = parsedProjectOptions;
         }
