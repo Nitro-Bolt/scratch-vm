@@ -43,7 +43,7 @@ importers:
         version: 12.0.0
       scratch-parser:
         specifier: github:Nitro-Bolt/scratch-parser#master
-        version: https://codeload.github.com/Nitro-Bolt/scratch-parser/tar.gz/06b0f3fbe8db537fa05571f3cb9afbb841c697b6
+        version: https://codeload.github.com/Nitro-Bolt/scratch-parser/tar.gz/f860d1f2f21c261a68a8f3d3193c18f2052f654c
       scratch-sb1-converter:
         specifier: 0.2.7
         version: 0.2.7
@@ -383,8 +383,8 @@ packages:
   '@turbowarp/nanolog@1.0.1':
     resolution: {integrity: sha512-jdkH5MMdEo81Z9CJDDKsUqnTD5W3oeVt9SWyRSPLT3Q5NPGD6E4SnffD5pXWIZbjF052u2SamDxp/awW7W7cVQ==}
 
-  '@turbowarp/sb3fix@0.6.0':
-    resolution: {integrity: sha512-Xs69hkrO06YRyMzIQu5+njHdPT8gOAiJ3aGgW4GE4nCXZNPS/1m+raXxPnSS8iESMlB3v8waJkMCYHYpjbao0Q==}
+  '@turbowarp/sb3fix@1.0.0':
+    resolution: {integrity: sha512-4zR5PHALjaasD/c00y2QszPHCztg4boLL2+FJloDCRLSjDBx4Vx8vNmRyxcQLSACHra7xjJTJJ9PlSQDs2CXBg==}
 
   '@turbowarp/scratch-render-fonts@1.0.0':
     resolution: {integrity: sha512-WAAWA/xMn1EXXW/rtkOgS7xoB8hy2upPG3FzjecXdypZ0GmoI2eiwCDmtIn2Je9KpAYDZTmDxCJEVTnYr7kdrw==}
@@ -1926,8 +1926,8 @@ packages:
     resolution: {tarball: https://codeload.github.com/TurboWarp/scratch-audio/tar.gz/d6cfda64016be1ddb16576b6dbdfcb1faa1f0d7e}
     version: 0.1.0
 
-  scratch-parser@https://codeload.github.com/Nitro-Bolt/scratch-parser/tar.gz/06b0f3fbe8db537fa05571f3cb9afbb841c697b6:
-    resolution: {tarball: https://codeload.github.com/Nitro-Bolt/scratch-parser/tar.gz/06b0f3fbe8db537fa05571f3cb9afbb841c697b6}
+  scratch-parser@https://codeload.github.com/Nitro-Bolt/scratch-parser/tar.gz/f860d1f2f21c261a68a8f3d3193c18f2052f654c:
+    resolution: {tarball: https://codeload.github.com/Nitro-Bolt/scratch-parser/tar.gz/f860d1f2f21c261a68a8f3d3193c18f2052f654c}
     version: 0.0.0-development
 
   scratch-render@https://codeload.github.com/Nitro-Bolt/scratch-render/tar.gz/58660683711d68a7d93207cdefeeae929469c0ea:
@@ -2602,7 +2602,7 @@ snapshots:
 
   '@turbowarp/nanolog@1.0.1': {}
 
-  '@turbowarp/sb3fix@0.6.0':
+  '@turbowarp/sb3fix@1.0.0':
     dependencies:
       '@turbowarp/jszip': 4.0.0
 
@@ -4179,11 +4179,11 @@ snapshots:
       '@turbowarp/startaudiocontext': 1.1.0
       events: 3.3.0
 
-  scratch-parser@https://codeload.github.com/Nitro-Bolt/scratch-parser/tar.gz/06b0f3fbe8db537fa05571f3cb9afbb841c697b6:
+  scratch-parser@https://codeload.github.com/Nitro-Bolt/scratch-parser/tar.gz/f860d1f2f21c261a68a8f3d3193c18f2052f654c:
     dependencies:
       '@turbowarp/json': 0.1.2
       '@turbowarp/jszip': 4.0.0
-      '@turbowarp/sb3fix': 0.6.0
+      '@turbowarp/sb3fix': 1.0.0
       ajv: 8.20.0
       pify: 4.0.1
 
