@@ -36,7 +36,8 @@ test('serializes very long comments', () => {
         y: 0,
         width: 20,
         height: 20,
-        minimized: false
+        minimized: false,
+        colour: null
     };
     assert.deepEqual(serialized.comments, {
         id_short: {

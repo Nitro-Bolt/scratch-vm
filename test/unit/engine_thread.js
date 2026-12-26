@@ -139,6 +139,7 @@ test('goToNextBlock', () => {
     rt.blocks.createBlock(block2);
     rt.blocks.createBlock(block2);
     th.target = rt;
+    th.blockContainer = rt.blocks;
 
     assert.strictEqual(th.peekStack(), null);
     th.pushStack('secondString');
@@ -192,6 +193,7 @@ test('stopThisScript', () => {
     rt.blocks.createBlock(block1);
     rt.blocks.createBlock(block2);
     th.target = rt;
+    th.blockContainer = rt.blocks;
 
     th.stopThisScript();
     assert.strictEqual(th.peekStack(), null);
@@ -243,10 +245,11 @@ test('isRecursiveCall', () => {
     rt.blocks.createBlock(block1);
     rt.blocks.createBlock(block2);
     th.target = rt;
+    th.blockContainer = rt.blocks;
 
     const pushStack = id => {
         th.pushStack(id);
-        th.peekStackFrame().op = {id};
+        th.peekStackFrame().op = rt.blocks.getBlock(id);
     };
 
     assert.strictEqual(th.isRecursiveCall('fakeCode'), false);

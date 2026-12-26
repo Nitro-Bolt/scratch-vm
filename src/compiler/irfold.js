@@ -1,6 +1,7 @@
 // @ts-check
 
 const Cast = require('../util/cast');
+const Trig = require('../util/tw-trig');
 const jsonEquals = require('../util/json-value');
 const {StackOpcode, InputOpcode, InputType} = require('./enums');
 const {IntermediateInput, IntermediateStack} = require('./intermediate');
@@ -221,15 +222,9 @@ class IRFolder {
         case InputOpcode.OP_CEILING: return unary(Math.ceil);
         case InputOpcode.OP_SQRT: return unary(Math.sqrt);
         case InputOpcode.OP_ROUND: return unary(Math.round);
-        case InputOpcode.OP_SIN: return unary(number => Math.round(Math.sin((Math.PI * number) / 180) * 1e10) / 1e10);
-        case InputOpcode.OP_COS: return unary(number => Math.round(Math.cos((Math.PI * number) / 180) * 1e10) / 1e10);
-        case InputOpcode.OP_TAN: return unary(number => {
-            switch (number % 360) {
-            case -270: case 90: return Infinity;
-            case -90: case 270: return -Infinity;
-            default: return Math.round(Math.tan((Math.PI * number) / 180) * 1e10) / 1e10;
-            }
-        });
+        case InputOpcode.OP_SIN: return unary(Trig.sin);
+        case InputOpcode.OP_COS: return unary(Trig.cos);
+        case InputOpcode.OP_TAN: return unary(Trig.tan);
         case InputOpcode.OP_ASIN: return unary(number => (Math.asin(number) * 180) / Math.PI);
         case InputOpcode.OP_ACOS: return unary(number => (Math.acos(number) * 180) / Math.PI);
         case InputOpcode.OP_ATAN: return unary(number => (Math.atan(number) * 180) / Math.PI);

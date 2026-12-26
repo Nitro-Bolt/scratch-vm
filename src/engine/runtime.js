@@ -303,7 +303,7 @@ class Runtime extends EventEmitter {
          * This is a two-step lookup: package name first, then primitive name.
          * @type {Object.<string, Function>}
          */
-        this._primitives = {};
+        this._primitives = Object.create(null);
 
         /**
          * Map to look up all block information by extended opcode.
@@ -316,14 +316,14 @@ class Runtime extends EventEmitter {
          * Keys are opcode for hat, values are metadata objects.
          * @type {Object.<string, Object>}
          */
-        this._hats = {};
+        this._hats = Object.create(null);
 
         /**
          * Map of opcode to information about whether the block's return value should be interpreted
          * for control flow purposes.
          * @type {Record<string, {conditional: boolean}>}
          */
-        this._flowing = {};
+        this._flowing = Object.create(null);
 
         /**
          * Registry of custom data types. Keys are custom type IDs and values
@@ -396,7 +396,7 @@ class Runtime extends EventEmitter {
          * @type {object}
          * @private
          */
-        this.monitorBlockInfo = {};
+        this.monitorBlockInfo = Object.create(null);
 
         /**
          * Ordered map of all monitors, which are MonitorRecord objects.
@@ -1199,7 +1199,7 @@ class Runtime extends EventEmitter {
                 }
                 // Collect monitored from package.
                 if (packageObject.getMonitored) {
-                    this.monitorBlockInfo = Object.assign({}, this.monitorBlockInfo, packageObject.getMonitored());
+                    Object.assign(this.monitorBlockInfo, packageObject.getMonitored());
                 }
 
                 this.compilerRegisterExtension(packageName, packageObject);
@@ -1284,6 +1284,9 @@ class Runtime extends EventEmitter {
         this._blockInfo.push(categoryInfo);
 
         this._fillExtensionCategory(categoryInfo, extensionInfo);
+
+        // Compiled scripts might want to use these new blocks.
+        this.resetAllCaches();
 
         for (const fieldTypeName in categoryInfo.customFieldTypes) {
             if (Object.prototype.hasOwnProperty.call(extensionInfo.customFieldTypes, fieldTypeName)) {
@@ -1933,7 +1936,6 @@ class Runtime extends EventEmitter {
                 alt: '*', // TODO remove this since we don't use collapsed blocks in scratch
                 flip_rtl: true
             }];
-            ++outLineNum;
         }
 
         const mutation = blockInfo.isDynamic ? `<mutation blockInfo="${xmlEscape(JSON.stringify(blockInfo))}"/>` : '';
@@ -2780,7 +2782,6 @@ class Runtime extends EventEmitter {
             // We do still want to preserve every asset having a unique ID.
             const originalCreateAsset = storage.createAsset;
             let assetIdCounter = 0;
-            // eslint-disable-next-line no-unused-vars
             storage.createAsset = function packagedCreateAsset (assetType, dataFormat, data, assetId, generateId) {
                 if (!assetId) {
                     assetId = (++assetIdCounter).toString();
@@ -2873,8 +2874,8 @@ class Runtime extends EventEmitter {
             this.threads[i] = newThread;
             return newThread;
         }
-        this.threads.push(thread);
-        return thread;
+        this.threads.push(newThread);
+        return newThread;
     }
 
     emitCompileError (target, error) {
@@ -3152,6 +3153,10 @@ class Runtime extends EventEmitter {
             this._stageTarget = target;
         }
         CustomTypes.reviveTargetValues(this, target);
+        if (target.isOriginal) {
+            // Compiled scripts may have outdated cross-target references.
+            this.resetAllCaches();
+        }
     }
 
     /**
@@ -3222,6 +3227,10 @@ class Runtime extends EventEmitter {
         });
         if (this._stageTarget === disposingTarget) {
             this._stageTarget = null;
+        }
+        if (disposingTarget.isOriginal) {
+            // Compiled scripts may have outdated cross-target references.
+            this.resetAllCaches();
         }
     }
 
@@ -3593,11 +3602,11 @@ class Runtime extends EventEmitter {
             if (this._monitorState.size > 0) {
                 const offsetX = deltaX / 2;
                 const offsetY = deltaY / 2;
-                for (const monitor of this._monitorState.valueSeq()) {
+                for (const monitor of this._monitorState.values()) {
                     this.requestUpdateMonitor({
                         id: monitor.id,
-                        x: monitor.get('x') + offsetX,
-                        y: monitor.get('y') + offsetY
+                        x: monitor.x === null ? null : monitor.x + offsetX,
+                        y: monitor.y === null ? null : monitor.y + offsetY
                     });
                 }
                 this.emit(Runtime.MONITORS_UPDATE, this._monitorState.shallowClone());
@@ -3618,7 +3627,6 @@ class Runtime extends EventEmitter {
         }
     }
 
-    // eslint-disable-next-line no-unused-vars
     setInEditor (inEditor) {
         // no-op
     }
@@ -3676,7 +3684,6 @@ class Runtime extends EventEmitter {
             const ID = 'a-b';
             let blockInfo = this._blockInfo.find(i => i.id === ID);
             if (!blockInfo) {
-                // eslint-disable-next-line max-len
                 const ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><path d="M14.92 1.053A13.835 13.835 0 0 0 1.052 14.919v18.162a13.835 13.835 0 0 0 13.866 13.866h18.162a13.835 13.835 0 0 0 13.866-13.866V14.919A13.835 13.835 0 0 0 33.081 1.053zm16.6 12.746L41.72 24 31.52 34.201l-3.276-3.275L35.17 24l-6.926-6.926Zm-15.116.073 3.278 3.278L12.83 24l6.926 6.926L16.48 34.2 6.28 24Z" style="fill:#29beb8;fill-opacity:1;stroke:none;stroke-width:1.51371;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"/></svg>';
                 blockInfo = {
                     id: ID,
@@ -3778,7 +3785,8 @@ class Runtime extends EventEmitter {
             this.setInterpolation(true);
         }
         if (parsed.runtimeOptions) {
-            this.setRuntimeOptions(parsed.runtimeOptions);
+            const options = parsed.runtimeOptions;
+            this.setRuntimeOptions(options.maxClones === 'Infinity' ? {...options, maxClones: Infinity} : options);
         }
         if (parsed.compilerOptions && typeof parsed.compilerOptions.catchErrors === 'boolean') {
             this.setCompilerOptions({
@@ -4124,24 +4132,29 @@ class Runtime extends EventEmitter {
      * @param {import('./monitor-record.js')} monitor Monitor to add.
      */
     requestAddMonitor (monitor) {
-        const delta = this._prepareMonitorDelta(monitor);
-        this._monitorState.set(delta.id, delta);
+        const delta = MonitorRecord.externalDeltaToJS(monitor);
+        this._monitorState.set(delta.id, this._prepareMonitorDelta(delta, this._monitorState.get(delta.id)));
     }
 
     /**
      * Convert a monitor delta to plain JavaScript and attach custom monitor content when its value is present.
-     * @param {import('./monitor-record.js').ExternalDelta} delta Monitor values to prepare.
+     * @param {import('./monitor-record.js').JSDelta} delta Monitor values to prepare.
+     * @param {import('./monitor-record.js')} previousMonitor Current monitor, if present.
      * @returns {object} prepared monitor delta.
      * @private
      */
-    _prepareMonitorDelta (delta) {
-        delta = MonitorRecord.externalDeltaToJS(delta);
-        if (Object.prototype.hasOwnProperty.call(delta, 'value')) {
-            const monitorContent = this._getCustomTypeMonitorContent(delta.value);
-            return Object.assign({}, delta, {
-                value: this._getCustomTypeDisplayValue(delta.value),
-                monitorContent: monitorContent === null ? '' : monitorContent
-            });
+    _prepareMonitorDelta (delta, previousMonitor) {
+        if (typeof delta.value !== 'undefined') {
+            if (this._getCustomTypeClass(delta.value)) {
+                return {
+                    ...delta,
+                    value: this._getCustomTypeDisplayValue(delta.value),
+                    monitorContent: this._getCustomTypeMonitorContent(delta.value)
+                };
+            }
+            if (previousMonitor?.monitorContent != null) {
+                return {...delta, monitorContent: null};
+            }
         }
         return delta;
     }
@@ -4154,10 +4167,11 @@ class Runtime extends EventEmitter {
      * @return {boolean} true if monitor exists in the state and was updated, false if it did not exist.
      */
     requestUpdateMonitor (delta) {
-        delta = this._prepareMonitorDelta(delta);
+        delta = MonitorRecord.externalDeltaToJS(delta);
         const id = delta.id;
-        if (this._monitorState.has(id)) {
-            this._monitorState.set(id, delta);
+        const previousMonitor = this._monitorState.get(id);
+        if (previousMonitor) {
+            this._monitorState.set(id, this._prepareMonitorDelta(delta, previousMonitor));
             return true;
         }
         return false;
@@ -4441,6 +4455,8 @@ class Runtime extends EventEmitter {
         const variable = Variable.create(optVarId || uid(), newName, varType, false, optValueType, this, optColour);
         const stage = this.getTargetForStage();
         stage.variables[variable.id] = variable;
+        // Compiled scripts might want to use this new variable.
+        this.resetAllCaches();
         return variable;
     }
 

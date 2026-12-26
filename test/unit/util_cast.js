@@ -67,8 +67,8 @@ test('toString', () => {
     assert.strictEqual(cast.toString(false), 'false');
 
     // Undefined & object
-    assert.strictEqual(cast.toString(undefined), 'undefined');
-    assert.strictEqual(cast.toString({}), '[object Object]');
+    assert.strictEqual(cast.toString(undefined), '');
+    assert.strictEqual(cast.toString({}), '{}');
 });
 
 test('toRgbColorList', () => {

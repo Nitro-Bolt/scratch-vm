@@ -112,14 +112,9 @@ class Scratch3DataBlocks {
         const list = util.target.lookupOrCreateList(
             args.LIST.id, args.LIST.name);
 
-        // If block is running for monitors, return copy of list as an array if changed.
+        // If block is running for monitors, return the list array directly.
         if (util.thread.updateMonitor) {
-            // Return original list value if up-to-date, which doesn't trigger monitor update.
-            if (list._monitorUpToDate) return list.value;
-            // If value changed, reset the flag and return a copy to trigger monitor update.
-            // MonitorState only detects updates when the object changes.
-            list._monitorUpToDate = true;
-            return list.value.slice();
+            return list.value;
         }
 
         // Determine if the list is all single letters.
@@ -144,7 +139,6 @@ class Scratch3DataBlocks {
         const list = util.target.lookupOrCreateList(
             args.LIST.id, args.LIST.name);
         list.value.push(args.ITEM);
-        list._monitorUpToDate = false;
     }
 
     deleteOfList (args, util) {
@@ -155,18 +149,15 @@ class Scratch3DataBlocks {
             return;
         } else if (index === Cast.LIST_ALL) {
             list.value = [];
-            list._monitorUpToDate = false;
             return;
         }
         list.value.splice(index - 1, 1);
-        list._monitorUpToDate = false;
     }
 
     deleteAllOfList (args, util) {
         const list = util.target.lookupOrCreateList(
             args.LIST.id, args.LIST.name);
         list.value = [];
-        list._monitorUpToDate = false;
         return;
     }
 
@@ -179,7 +170,6 @@ class Scratch3DataBlocks {
             return;
         }
         list.value.splice(index - 1, 0, item);
-        list._monitorUpToDate = false;
     }
 
     replaceItemOfList (args, util) {
@@ -191,7 +181,6 @@ class Scratch3DataBlocks {
             return;
         }
         list.value[index - 1] = item;
-        list._monitorUpToDate = false;
     }
 
     getItemOfList (args, util) {
@@ -265,27 +254,13 @@ class Scratch3DataBlocks {
         const list = util.target.lookupOrCreateList(
             args.LIST.id, args.LIST.name);
         list.value = Cast.toArray(args.ARRAY);
-        list._monitorUpToDate = false;
     }
 
     getTableContents (args, util) {
         const table = util.target.lookupOrCreateTable(
             args.TABLE.id, args.TABLE.name);
 
-        // If block is running for monitors, return copy of list as an array if changed.
-        if (util.thread.updateMonitor) {
-            // Return original list value if up-to-date, which doesn't trigger monitor update.
-            if (table._monitorUpToDate) return table.value;
-            // If value changed, reset the flag and return a copy to trigger monitor update.
-            // Because monitors use Immutable data structures, only new objects trigger updates.
-            table._monitorUpToDate = true;
-            return table.value.map(row => {
-                if (Array.isArray(row)) {
-                    return row.slice();
-                }
-                return row;
-            });
-        }
+        if (util.thread.updateMonitor) return table.value;
 
         // Flatten the table to a string representation
         // Each row is joined with spaces, rows are separated by newlines
@@ -317,7 +292,6 @@ class Scratch3DataBlocks {
             const newRow = Array(columnCount).fill('');
             table.value.push(newRow);
         }
-        table._monitorUpToDate = false;
     }
 
     insertDimensionToTable (args, util) {
@@ -362,7 +336,6 @@ class Scratch3DataBlocks {
                 table.value.splice(index - 1, 0, newRow);
             }
         }
-        table._monitorUpToDate = false;
     }
 
     setCellInTable (args, util) {
@@ -375,7 +348,6 @@ class Scratch3DataBlocks {
         }
         if (table.value[rowIndex - 1] && Array.isArray(table.value[rowIndex - 1])) {
             table.value[rowIndex - 1][columnIndex - 1] = args.ITEM;
-            table._monitorUpToDate = false;
         }
     }
 
@@ -389,7 +361,6 @@ class Scratch3DataBlocks {
         }
         if (table.value[rowIndex - 1] && Array.isArray(table.value[rowIndex - 1])) {
             table.value[rowIndex - 1][columnIndex - 1] = '';
-            table._monitorUpToDate = false;
         }
     }
 
@@ -429,14 +400,12 @@ class Scratch3DataBlocks {
                 table.value.splice(index - 1, 1);
             }
         }
-        table._monitorUpToDate = false;
     }
 
     deleteAllOfTable (args, util) {
         const table = util.target.lookupOrCreateTable(
             args.TABLE.id, args.TABLE.name);
         table.value = [];
-        table._monitorUpToDate = false;
     }
 
     itemInCellOfTable (args, util) {
@@ -547,7 +516,6 @@ class Scratch3DataBlocks {
             }
             return [item];
         });
-        table._monitorUpToDate = false;
     }
 
     showTable (args) {

@@ -35,6 +35,7 @@ test('stopThisScript procedures_call reporter form', () => {
 
     const thread = new Thread('reporterCall');
     thread.target = target;
+    thread.blockContainer = target.blocks;
 
     // pretend to run reporterCall
     thread.pushStack('reporterCall');

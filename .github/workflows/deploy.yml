@@ -26,14 +26,14 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Build playground
-        run: pnpm run build
+        run: pnpm run webpack
       - name: Build docs
         run: pnpm run docs
         # We expect to see syntax errors from the old jsdoc cli not understanding some of our syntax
         # It will still generate what it can, so it's safe to ignore the error
         continue-on-error: true
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./playground/
 
@@ -49,4 +49,4 @@ jobs:
     steps:
     - name: Deploy to GitHub Pages
       id: deployment
-      uses: actions/deploy-pages@v4
+      uses: actions/deploy-pages@v5

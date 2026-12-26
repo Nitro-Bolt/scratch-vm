@@ -37,11 +37,9 @@ class Variable {
             break;
         case Variable.LIST_TYPE:
             this.value = [];
-            this._monitorUpToDate = false;
             break;
         case Variable.TABLE_TYPE:
             this.value = [];
-            this._monitorUpToDate = false;
             break;
         case Variable.BROADCAST_MESSAGE_TYPE:
             this.value = this.name;
@@ -105,13 +103,11 @@ class Variable {
         if (type === Variable.LIST_TYPE) {
             // For lists, there is no benefit to using specialized-per-variable hidden class.
             // Reusing one is the same speed but avoids wasting some memory on those extra classes.
-            // eslint-disable-next-line no-use-before-define
             return new ListSpecializedVariable(id, name, type, isCloud);
         }
         if (type === Variable.TABLE_TYPE) {
             // Tables, like lists, contain arrays and do not benefit from a class specialized per variable.
             // Reusing one class also keeps compiled table access paths stable across variables.
-            // eslint-disable-next-line no-use-before-define
             return new TableSpecializedVariable(id, name, type, isCloud);
         }
 
@@ -138,7 +134,7 @@ class Variable {
 
     toXML (isLocal) {
         isLocal = (isLocal === true);
-        return `<variable type="${this.type}" id="${this.id}" islocal="${isLocal
+        return `<variable type="${this.type}" id="${xmlEscape(this.id)}" islocal="${isLocal
         }" iscloud="${this.isCloud}" valuetype="${xmlEscape(this.valueType)}" colour="${
             xmlEscape(this.colour || '')}">${
             xmlEscape(this.name)}</variable>`;

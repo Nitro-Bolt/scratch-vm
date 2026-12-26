@@ -2,9 +2,10 @@
 // Input SHA-256: 5592b1a64924003352fa3d2d9157c797689a702f55ba39c73a5e0bc862f57e59
 
 // Sprite1 script
-(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
-const b0 = stage.variables["`jEk@4|i[#Fk?(8x)AV.-my variable"];
-return function* genXYZ () {
+(function factoryXYZ(target, getProcedure, setFunction) { var runtime = target.runtime; var stage = runtime.getTargetForStage();
+setFunction(function* genXYZ () {
+try {
+const thread = globalState.thread;
 runtime.ext_scratch3_looks._say("plan 1", target);
 b0.value = "Initial";
 thread.timer = timer();
@@ -18,28 +19,60 @@ thread.timer = null;
 yield* waitThreads(startHats("event_whenbroadcastreceived", { BROADCAST_OPTION: "Test 1" }));
 runtime.ext_scratch3_looks._say("end", target);
 retire(); return;
-}; })
+} catch (error) {
+if (error === 1) throw error;
+console.warn(error);
+runtime.visualReport(target, "5.$W?rkoLYkKo1qX@%@?", String(error), true);
+retire();
+}
+});
+var b0 = stage.variables["`jEk@4|i[#Fk?(8x)AV.-my variable"];
+})
 
 // Sprite1 script
-(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
-const b0 = stage.variables["`jEk@4|i[#Fk?(8x)AV.-my variable"];
-return function funXYZ () {
-if ((("" + b0.value).toLowerCase() === "Initial".toLowerCase())) {
+(function factoryXYZ(target, getProcedure, setFunction) { var runtime = target.runtime; var stage = runtime.getTargetForStage();
+setFunction(function funXYZ () {
+try {
+if ((toString(b0.value).toLowerCase() === "Initial".toLowerCase())) {
 runtime.ext_scratch3_looks._say("pass", target);
 }
 retire(); return;
-}; })
+} catch (error) {
+if (error === 1) throw error;
+console.warn(error);
+runtime.visualReport(target, "ML+Gu%sL5Jycrz+@}#WH", String(error), true);
+retire();
+}
+});
+var b0 = stage.variables["`jEk@4|i[#Fk?(8x)AV.-my variable"];
+})
 
 // Stage script
-(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
-return function funXYZ () {
+(function factoryXYZ(target, getProcedure, setFunction) { var runtime = target.runtime; var stage = runtime.getTargetForStage();
+setFunction(function funXYZ () {
+try {
 retire(); return;
-}; })
+} catch (error) {
+if (error === 1) throw error;
+console.warn(error);
+runtime.visualReport(target, ",{9T:#ucF8/3i:/y?.[Y", String(error), true);
+retire();
+}
+});
+})
 
 // Stage script
-(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
-const b0 = target.variables["`jEk@4|i[#Fk?(8x)AV.-my variable"];
-return function funXYZ () {
+(function factoryXYZ(target, getProcedure, setFunction) { var runtime = target.runtime; var stage = runtime.getTargetForStage();
+setFunction(function funXYZ () {
+try {
 b0.value = "Stage callback";
 retire(); return;
-}; })
+} catch (error) {
+if (error === 1) throw error;
+console.warn(error);
+runtime.visualReport(target, "EAboiN$6VT8yE*2R@PLY", String(error), true);
+retire();
+}
+});
+var b0 = target.variables["`jEk@4|i[#Fk?(8x)AV.-my variable"];
+})

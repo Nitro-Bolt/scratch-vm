@@ -87,7 +87,7 @@ test('XML escaped in Runtime.getBlocksXML()', () => {
     const xmlEntry = xmlList[0];
     assert.strictEqual(xmlEntry.id, `xmltest`, 'id worked');
 
-    const parsedXml = htmlparser.parseDOM(xmlEntry.xml);
+    const parsedXml = htmlparser.parseDocument(xmlEntry.xml, {decodeEntities: false}).children;
     assert.strictEqual(parsedXml.length, 1, 'xml has 1 root node');
 
     /*
@@ -232,7 +232,7 @@ test('ID escaped in Runtime.getBlocksXML()', () => {
     const xmlEntry = xmlList[0];
     assert.strictEqual(xmlEntry.id, `id <>&"'`, 'extension id outside of xml unchanged');
 
-    const parsedXML = htmlparser.parseDOM(xmlEntry.xml);
+    const parsedXML = htmlparser.parseDocument(xmlEntry.xml, {decodeEntities: false}).children;
     assert.strictEqual(parsedXML.length, 1, 'XML has 1 root node');
 
     const category = parsedXML[0];
@@ -252,7 +252,7 @@ test('XML escaped in Blocks.toXML()', async () => {
 
     const checkVM = () => {
         const generatedXML = vm.runtime.targets[0].blocks.toXML();
-        const parsedXML = htmlparser.parseDOM(generatedXML);
+        const parsedXML = htmlparser.parseDocument(generatedXML, {decodeEntities: false}).children;
 
         /*
         Example expected XML:
@@ -285,7 +285,8 @@ test('XML escaped in Blocks.toXML()', async () => {
         assert.strictEqual(block.children.length, 3, 'block has 3 children');
 
         // Check the string input
-        const stringInputValue = block.children[0];
+        const stringInputValue = block.children.find(child => child.attribs.name ===
+            'string argument &lt;&gt;&amp;&quot;&apos;');
         assert.strictEqual(stringInputValue.name, 'value', 'string input is <value>');
         assert.strictEqual(
             stringInputValue.attribs.name,
@@ -310,7 +311,7 @@ test('XML escaped in Blocks.toXML()', async () => {
         );
 
         // Check the input menu
-        const inputMenuValue = block.children[1];
+        const inputMenuValue = block.children.find(child => child.attribs.name === 'inputMenu &lt;&quot;&apos;&amp;&gt;');
         assert.strictEqual(inputMenuValue.name, 'value', 'input menu is <value>');
         assert.strictEqual(
             inputMenuValue.attribs.name,
@@ -335,7 +336,7 @@ test('XML escaped in Blocks.toXML()', async () => {
         );
 
         // Check the field menu
-        const fieldMenu = block.children[2];
+        const fieldMenu = block.children.find(child => child.attribs.name === 'fieldMenu &lt;&quot;&apos;&amp;&gt;');
         assert.strictEqual(fieldMenu.name, 'field', 'field menu is <field>');
         assert.strictEqual(fieldMenu.attribs.name, 'fieldMenu &lt;&quot;&apos;&amp;&gt;', 'escaped field menu name');
         assert.strictEqual(fieldMenu.children.length, 1, 'field menu has 1 child');

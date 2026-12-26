@@ -4,7 +4,6 @@ const Cast = require('../../util/cast');
 const MathUtil = require('../../util/math-util');
 const formatMessage = require('format-message');
 
-/* eslint-disable indent, max-len */
 
 /**
  * Icon svg to be displayed in the blocks category menu, encoded as a data URI.

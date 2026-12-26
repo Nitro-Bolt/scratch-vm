@@ -2,16 +2,32 @@
 // Input SHA-256: 503e54070a6a749f8ffbcfad08d64cff3c1abb9400a7519b623b3876bd97e54a
 
 // Sprite1 script
-(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
-return function funXYZ () {
+(function factoryXYZ(target, getProcedure, setFunction) { var runtime = target.runtime; var stage = runtime.getTargetForStage();
+setFunction(function funXYZ () {
+try {
 runtime.ext_scratch3_looks._say("end", target);
 retire(); return;
-}; })
+} catch (error) {
+if (error === 1) throw error;
+console.warn(error);
+runtime.visualReport(target, "Ny4npe`j3|CTeaIS.:6O", String(error), true);
+retire();
+}
+});
+})
 
 // Sprite1 script
-(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
-return function funXYZ () {
+(function factoryXYZ(target, getProcedure, setFunction) { var runtime = target.runtime; var stage = runtime.getTargetForStage();
+setFunction(function funXYZ () {
+try {
 runtime.ext_scratch3_looks._say("plan 0", target);
 runtime.ext_scratch3_looks._setBackdrop(stage, "backdrop2");
 retire(); return;
-}; })
+} catch (error) {
+if (error === 1) throw error;
+console.warn(error);
+runtime.visualReport(target, "/.H%(pg+svFLb-C4]i9R", String(error), true);
+retire();
+}
+});
+})

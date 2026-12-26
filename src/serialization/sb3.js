@@ -18,13 +18,13 @@ const MathUtil = require('../util/math-util');
 const StringUtil = require('../util/string-util');
 const VariableUtil = require('../util/variable-util');
 const ExtendedJSON = require('@turbowarp/json');
+/** @typedef {import('@turbowarp/jszip')} JSZip */
 const compress = require('./tw-compress-sb3');
 const CustomTypes = require('../extension-support/custom-types');
 
 const {loadCostume} = require('../import/load-costume.js');
 const {loadSound} = require('../import/load-sound.js');
 const {deserializeCostume, deserializeSound, deserializeAsset} = require('./deserialize-assets.js');
-const JSZip = require('@turbowarp/jszip');
 
 const hasOwnProperty = Object.prototype.hasOwnProperty;
 
@@ -746,7 +746,7 @@ const normalizeProjectFolders = (runtime, targets, targetsBySerializedId) => {
  */
 const serializeTarget = function (target, extensions, runtime) {
     const obj = Object.create(null);
-    let targetExtensions = [];
+    let targetExtensions;
     obj.isStage = target.isStage;
     obj.id = target.id;
     obj.name = obj.isStage ? 'Stage' : target.name;
@@ -830,7 +830,7 @@ const serializeMonitors = function (monitors, runtime, extensions) {
     // Monitors position is always stored as position from top-left corner in 480x360 stage.
     const xOffset = (runtime.stageWidth - 480) / 2;
     const yOffset = (runtime.stageHeight - 360) / 2;
-    return monitors.valueSeq()
+    return monitors.values()
         // Don't include hidden monitors from extensions
         // https://github.com/LLK/scratch-vm/issues/2331
         .filter(monitorData => {
@@ -963,6 +963,10 @@ const serialize = function (runtime, targetId, {allowOptimization = true, preser
 
     const projectOptions = runtime.generateDifferingProjectOptions();
     if (Object.keys(projectOptions).length > 0) {
+        if (projectOptions.runtimeOptions?.maxClones === Infinity) {
+            // JSON numbers are finite. Store the unlimited setting explicitly.
+            projectOptions.runtimeOptions.maxClones = 'Infinity';
+        }
         obj.projectOptions = projectOptions;
     }
 
@@ -1181,7 +1185,7 @@ const deserializeInputs = function (inputs, parentId, blocks) {
         const inputDescArr = inputs[inputName];
         // If this block has already been deserialized (it's not an array) skip it
         if (!Array.isArray(inputDescArr)) continue;
-        let block = null;
+        let block;
         let shadow = null;
         const blockShadowInfo = inputDescArr[0];
         if (blockShadowInfo === INPUT_SAME_BLOCK_SHADOW) {
@@ -1407,17 +1411,74 @@ const fixSporkCompatibility = function (blocks) {
         switch (opcode) {
         // Custom block definition prototype blocks used to be marked as shadow: true, but spork marks as shadow: false.
         // Our scratch-blocks relies on it being shadow: true to prevent moving, so we'll force it to be that way.
-        case 'procedures_prototype':
+        case 'procedures_prototype': {
             block.shadow = true;
-            break;
 
-        // For completeness with the above, set the argument reporter generators to be shadow: true as well.
+            // The argument reporters also need to be shadow: true. scratch-blocks can generate these form the mutation,
+            // but thsoe blocks don't actually get connected to the prototype, so they build up as ghost blocks.
+            // Instead, we'll build them all ourselves.
+            try {
+                const argumentIds = JSON.parse(block.mutation.argumentids);
+                const argumentNames = JSON.parse(block.mutation.argumentnames);
+                const argumentTypes = block.mutation.proccode
+                    .split(/(?=[^\\]%[nbs])/)
+                    .map(part => part.trim())
+                    .filter(part => part.startsWith('%'))
+                    .map(part => part[1]);
+
+                if (argumentIds.length !== argumentTypes.length || argumentNames.length !== argumentTypes.length) {
+                    throw new Error('Argument count mismatch');
+                }
+
+                for (let i = 0; i < argumentTypes.length; i++) {
+                    const input = block.inputs[argumentIds[i]];
+                    const reporter = input && blocks[input.block];
+                    if (reporter) {
+                        reporter.shadow = true;
+                        continue;
+                    }
+
+                    const reporterId = uid();
+                    blocks[reporterId] = {
+                        id: reporterId,
+                        opcode: argumentTypes[i] === 'b' ?
+                            'argument_reporter_boolean' :
+                            'argument_reporter_string_number',
+                        inputs: {},
+                        fields: {
+                            VALUE: {
+                                name: 'VALUE',
+                                value: argumentNames[i]
+                            }
+                        },
+                        next: null,
+                        topLevel: false,
+                        parent: blockId,
+                        shadow: true
+                    };
+                    block.inputs[argumentIds[i]] = {
+                        name: argumentIds[i],
+                        block: reporterId,
+                        shadow: reporterId
+                    };
+                }
+            } catch (e) {
+                log.warn(`Could not fix argument reporters of ${blockId}`, e);
+            }
+            break;
+        }
+
+        // Remove the disconnected argument reporters that older versions of TurboWarp saved due to the above.
         case 'argument_reporter_string_number':
         case 'argument_reporter_boolean':
         case 'argument_reporter_color': {
             const parent = blocks[block.parent];
-            if (parent && parent.opcode === 'procedures_prototype') {
-                block.shadow = true;
+            if (
+                block.shadow &&
+                parent?.opcode === 'procedures_prototype' &&
+                !Object.values(parent.inputs).some(input => input.block === blockId)
+            ) {
+                delete blocks[blockId];
             }
             break;
         }
@@ -1470,7 +1531,9 @@ const parseScratchObject = function (object, runtime, extensions, zip, assets) {
     }
     if (Object.prototype.hasOwnProperty.call(object, 'blocks')) {
         deserializeBlocks(object.blocks);
-        // Take a second pass to create objects and add extensions
+        // Fix various things that spork broke.
+        fixSporkCompatibility(object.blocks);
+        // Take another pass to create objects and add extensions
         for (const blockId in object.blocks) {
             if (!Object.prototype.hasOwnProperty.call(object.blocks, blockId)) continue;
             const blockJSON = object.blocks[blockId];
@@ -1482,8 +1545,6 @@ const parseScratchObject = function (object, runtime, extensions, zip, assets) {
                 extensions.extensionIDs.add(extensionID);
             }
         }
-        // Take a third pass to fix various things that spork broke.
-        fixSporkCompatibility(object.blocks);
     }
     // Costumes from JSON.
     const {costumePromises} = assets;
@@ -1919,7 +1980,6 @@ const deserialize = async function (json, runtime, zip, isSingleSprite) {
         importedFolders = importedFolders.filter(folder => nonEmptyFolderIds.has(folder.id));
     } else {
         // Project deserialization owns replacing the runtime's folder state.
-        // eslint-disable-next-line require-atomic-updates
         runtime.projectFolders = Array.isArray(json.folders) ? json.folders
             .filter(folder => folder && typeof folder.id === 'string' && typeof folder.name === 'string' &&
                 allowedFolderKinds.includes(folder.kind))
@@ -1933,7 +1993,8 @@ const deserialize = async function (json, runtime, zip, isSingleSprite) {
                 parentId: typeof folder.parentId === 'string' ? folder.parentId : null,
                 _isOpen: folder.isOpen !== false
             })) : [];
-        const parsedProjectOptions = json.projectOptions ? typeof json.projectOptions === "string" ? ExtendedJSON.parse(json.projectOptions) : json.projectOptions : null;
+        const parsedProjectOptions = typeof json.projectOptions === 'string' ?
+            ExtendedJSON.parse(json.projectOptions) : json.projectOptions || null;
         if (typeof runtime._storedProjectOptions === 'undefined' || runtime._storedProjectOptions === null) {
             runtime._storedProjectOptions = parsedProjectOptions;
         }
@@ -1962,10 +2023,8 @@ const deserialize = async function (json, runtime, zip, isSingleSprite) {
 
     // Store the origin field (e.g. project originated at CSFirst) so that we can save it again.
     if (json.meta && json.meta.origin) {
-        // eslint-disable-next-line require-atomic-updates
         runtime.origin = json.meta.origin;
     } else {
-        // eslint-disable-next-line require-atomic-updates
         runtime.origin = null;
     }
 

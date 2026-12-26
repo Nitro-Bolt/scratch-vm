@@ -2,9 +2,9 @@
 // Input SHA-256: 052a07292a98c770d3cdf1df2670a8eb2c4e488041187e45e7ffb6e8944013b6
 
 // Sprite1 script
-(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
-const b0 = runtime.getOpcodeFunction("motion_glidesecstoxy");
-return function* genXYZ () {
+(function factoryXYZ(target, getProcedure, setFunction) { var runtime = target.runtime; var stage = runtime.getTargetForStage();
+setFunction(function* genXYZ () {
+try {
 runtime.ext_scratch3_looks._say("plan 1", target);
 target.setXY(-100, -100);
 yield* executeInCompatibilityLayer({"SECS":0,"X":(0 / 0),"Y":100,}, b0, false, false, "b", null);
@@ -15,4 +15,12 @@ runtime.ext_scratch3_looks._say("fail", target);
 }
 runtime.ext_scratch3_looks._say("end", target);
 retire(); return;
-}; })
+} catch (error) {
+if (error === 1) throw error;
+console.warn(error);
+runtime.visualReport(target, "h", String(error), true);
+retire();
+}
+});
+var b0 = runtime.getOpcodeFunction("motion_glidesecstoxy");
+})

@@ -2,14 +2,9 @@
 // Input SHA-256: 2086fa5dfdd5f98dcafc01064231a018edb5698b3b4cc403a9cfaeabb5125c06
 
 // Sprite2 script
-(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
-const b0 = stage && stage.lookupVariableByNameAndType("Stage variable", "", true);
-const b1 = runtime.getSpriteTargetByName("Test sprite");
-const b2 = b1 && b1.lookupVariableByNameAndType("Private variable", "", true);
-const b3 = stage && stage.lookupVariableByNameAndType("This variable used to exist", "", true);
-const b4 = stage.variables["GTmK+*w8mNQP,z`4WG8#"];
-const b5 = runtime.getSpriteTargetByName("Sprite that doesn't exist");
-return function funXYZ () {
+(function factoryXYZ(target, getProcedure, setFunction) { var runtime = target.runtime; var stage = runtime.getTargetForStage();
+setFunction(function funXYZ () {
+try {
 runtime.ext_scratch3_looks._say("plan 32", target);
 if (((stage.currentCostume + 1) === 2)) {
 runtime.ext_scratch3_looks._say("pass backdrop #", target);
@@ -20,7 +15,7 @@ runtime.ext_scratch3_looks._say("pass backdrop name", target);
 if (((stage ? stage.volume : 0) === 45)) {
 runtime.ext_scratch3_looks._say("pass stage volume", target);
 }
-if ((("" + (b0 ? b0.value : 0)).toLowerCase() === "Variable in stage".toLowerCase())) {
+if ((toString((b0 ? b0.value : 0)).toLowerCase() === "Variable in stage".toLowerCase())) {
 runtime.ext_scratch3_looks._say("pass stage variable", target);
 }
 if (((b1 ? b1.x : 0) === 19)) {
@@ -35,7 +30,7 @@ runtime.ext_scratch3_looks._say("pass direction", target);
 if (((b1 ? b1.currentCostume + 1 : 0) === 3)) {
 runtime.ext_scratch3_looks._say("pass costume #", target);
 }
-if ((("" + (b1 ? b1.getCostumes()[b1.currentCostume].name : 0)).toLowerCase() === "Costume name test".toLowerCase())) {
+if ((toString((b1 ? b1.getCostumes()[b1.currentCostume].name : 0)).toLowerCase() === "Costume name test".toLowerCase())) {
 runtime.ext_scratch3_looks._say("pass costume name", target);
 }
 if (((b1 ? b1.size : 0) === 76.01)) {
@@ -44,13 +39,13 @@ runtime.ext_scratch3_looks._say("pass size", target);
 if (((b1 ? b1.volume : 0) === 14.3)) {
 runtime.ext_scratch3_looks._say("pass volume", target);
 }
-if ((("" + (b2 ? b2.value : 0)).toLowerCase() === "Private variable value".toLowerCase())) {
+if ((toString((b2 ? b2.value : 0)).toLowerCase() === "Private variable value".toLowerCase())) {
 runtime.ext_scratch3_looks._say("pass private variable", target);
 }
 if (compareEqual((b3 ? b3.value : 0), 0)) {
 runtime.ext_scratch3_looks._say("pass non existent variable", target);
 }
-b4.value = (("" + randomInt(1, 9)) + ("" + randomInt(1, 9)));
+b4.value = (toString(randomInt(1, 9)) + toString(randomInt(1, 9)));
 if (compareEqual(runtime.ext_scratch3_sensing.getAttributeOf({OBJECT: b4.value, PROPERTY: "backdrop #" }), 0)) {
 runtime.ext_scratch3_looks._say("pass NE backdrop #", target);
 }
@@ -110,4 +105,17 @@ runtime.ext_scratch3_looks._say("pass NE direction", target);
 }
 runtime.ext_scratch3_looks._say("end", target);
 retire(); return;
-}; })
+} catch (error) {
+if (error === 1) throw error;
+console.warn(error);
+runtime.visualReport(target, "dJRK.)mKX6,r26Jy]5qr", String(error), true);
+retire();
+}
+});
+var b0 = stage && stage.lookupVariableByNameAndType("Stage variable", "", true);
+var b1 = runtime.getSpriteTargetByName("Test sprite");
+var b2 = b1 && b1.lookupVariableByNameAndType("Private variable", "", true);
+var b3 = stage && stage.lookupVariableByNameAndType("This variable used to exist", "", true);
+var b4 = stage.variables["GTmK+*w8mNQP,z`4WG8#"];
+var b5 = runtime.getSpriteTargetByName("Sprite that doesn't exist");
+})

@@ -358,26 +358,20 @@ class Sequencer {
      * @param {boolean=} runInParent If true, execute on the definition's target.
      */
     stepToProcedure (thread, procedureCode, isGlobal, runInParent) {
-        let definition = null;
         let definitionTarget = thread.target;
-
-        // Prefer a local definition first for non-global calls.
-        definition = definitionTarget.blocks.getProcedureDefinition(procedureCode, false);
+        let definition = definitionTarget.blocks.getProcedureDefinition(procedureCode, !!isGlobal);
 
         // Global calls are resolved across original targets.
-        if (isGlobal) {
-            definition = definitionTarget.blocks.getProcedureDefinition(procedureCode, true);
-            if (!definition) {
-                for (const target of this.runtime.targets) {
-                    if (!target || !target.blocks || !target.isOriginal || target === definitionTarget) {
-                        continue;
-                    }
-                    const candidate = target.blocks.getProcedureDefinition(procedureCode, true);
-                    if (candidate) {
-                        definition = candidate;
-                        definitionTarget = target;
-                        break;
-                    }
+        if (isGlobal && !definition) {
+            for (const target of this.runtime.targets) {
+                if (!target || !target.blocks || !target.isOriginal || target === definitionTarget) {
+                    continue;
+                }
+                const candidate = target.blocks.getProcedureDefinition(procedureCode, true);
+                if (candidate) {
+                    definition = candidate;
+                    definitionTarget = target;
+                    break;
                 }
             }
         }
@@ -452,7 +446,6 @@ class Sequencer {
         thread.requestScriptGlowInFrame = false;
         thread.status = Thread.STATUS_DONE;
         if (thread.isCompiled) {
-            thread.procedures = null;
             thread.generator = null;
             thread.compiledFunction = null;
         }

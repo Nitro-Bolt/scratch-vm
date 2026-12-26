@@ -5,8 +5,6 @@ const createTranslate = require('./tw-l10n');
 const staticFetch = require('../util/tw-static-fetch');
 const loadScriptElement = require('./tw-load-script-element');
 
-/* eslint-disable require-await */
-
 /**
  * Parse a URL object or return null.
  * @param {string} url
@@ -60,7 +58,6 @@ const setupUnsandboxedExtensionAPI = vm => new Promise(resolve => {
             return false;
         }
         // Always reject protocols that would allow code execution.
-        // eslint-disable-next-line no-script-url
         if (parsed.protocol === 'javascript:') {
             return false;
         }
@@ -73,7 +70,6 @@ const setupUnsandboxedExtensionAPI = vm => new Promise(resolve => {
             return false;
         }
         // Always reject protocols that would allow code execution.
-        // eslint-disable-next-line no-script-url
         if (parsed.protocol === 'javascript:') {
             return false;
         }
@@ -96,7 +92,6 @@ const setupUnsandboxedExtensionAPI = vm => new Promise(resolve => {
             return false;
         }
         // Embedding javascript: can execute code in the embedding page's origin.
-        // eslint-disable-next-line no-script-url
         if (parsed.protocol === 'javascript:') {
             return false;
         }
@@ -109,7 +104,6 @@ const setupUnsandboxedExtensionAPI = vm => new Promise(resolve => {
             return false;
         }
         // Always reject protocols that would allow code execution.
-        // eslint-disable-next-line no-script-url
         if (parsed.protocol === 'javascript:') {
             return false;
         }

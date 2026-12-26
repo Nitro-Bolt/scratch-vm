@@ -2,11 +2,12 @@
 // Input SHA-256: dad2d51129eae742bdde75772afed267945ce57ccbc8890e504519ff6fd55318
 
 // Sprite1 script
-(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
-return function funXYZ () {
+(function factoryXYZ(target, getProcedure, setFunction) { var runtime = target.runtime; var stage = runtime.getTargetForStage();
+setFunction(function funXYZ () {
+try {
 runtime.ext_scratch3_looks._setCostume(target, "initial");
 runtime.ext_scratch3_looks._say("plan 6", target);
-runtime.ext_scratch3_looks._setCostume(target, (1 / 0));
+runtime.ext_scratch3_looks._setCostume(target, Infinity);
 if ((target.getCostumes()[target.currentCostume].name.toLowerCase() === "good".toLowerCase())) {
 runtime.ext_scratch3_looks._say("pass infinity costume name", target);
 }
@@ -14,7 +15,7 @@ if (((target.currentCostume + 1) === 1)) {
 runtime.ext_scratch3_looks._say("pass infinity costume number", target);
 }
 runtime.ext_scratch3_looks._setCostume(target, "initial");
-runtime.ext_scratch3_looks._setCostume(target, (1 / -0));
+runtime.ext_scratch3_looks._setCostume(target, -Infinity);
 if ((target.getCostumes()[target.currentCostume].name.toLowerCase() === "good".toLowerCase())) {
 runtime.ext_scratch3_looks._say("pass -infinity costume name", target);
 }
@@ -31,4 +32,11 @@ runtime.ext_scratch3_looks._say("pass nan costume number", target);
 }
 runtime.ext_scratch3_looks._say("end", target);
 retire(); return;
-}; })
+} catch (error) {
+if (error === 1) throw error;
+console.warn(error);
+runtime.visualReport(target, "N", String(error), true);
+retire();
+}
+});
+})

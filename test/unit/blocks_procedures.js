@@ -16,6 +16,7 @@ test('calling a custom block with no definition does not throw', () => {
         }
     };
     const util = {
+        thread: {blockContainer: {getBlock: () => null}, peekStack: () => null},
         getProcedureParamNamesIdsAndDefaults: () => null,
         stackFrame: {
             executed: false

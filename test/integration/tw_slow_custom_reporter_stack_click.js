@@ -31,7 +31,9 @@ test('when thread target is editing target', async () => {
     assert.deepEqual(visualReports, [
         {
             id: 'e',
-            value: 'return value'
+            value: 'return value',
+            error: false,
+            html: null
         }
     ]);
 });

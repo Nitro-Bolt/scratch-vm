@@ -14,10 +14,10 @@ const VALUES = [
     -1e+308,
     -1,
     -0.5,
-    -1e-324,
+    -5e-324,
     -0,
     0,
-    1e-324,
+    5e-324,
     0.5,
     1,
     1e+308,
@@ -45,7 +45,11 @@ const OPERATORS = [
     createBinaryOperator('operator_add'),
     createBinaryOperator('operator_subtract'),
     createBinaryOperator('operator_divide'),
-    createBinaryOperator('operator_power'),
+    {
+        opcode: 'operator_power',
+        inputNames: ['NUMS_0_NUM', 'NUMS_1_NUM'],
+        fields: {NUMS: ['2', null]}
+    },
     createBinaryOperator('operator_multiply'),
     createBinaryOperator('operator_mod'),
 
@@ -103,8 +107,8 @@ test('operator type matrix', async () => {
     vm.extensionManager.addBuiltinExtension('test', TestExtension);
     vm.setCompilerOptions({enabled: true});
 
-    vm.on('COMPILE_ERROR', () => {
-        assert.fail('Compile error');
+    vm.on('COMPILE_ERROR', (_target, error) => {
+        throw error;
     });
 
     const testOperator = async (operator, inputs) => {

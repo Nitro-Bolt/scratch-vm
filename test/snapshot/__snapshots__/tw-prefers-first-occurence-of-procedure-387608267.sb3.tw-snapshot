@@ -2,17 +2,34 @@
 // Input SHA-256: 5b964fa791468016b188af74e50cadad73d482be066b104bb22faff7e4a156dc
 
 // Player script
-(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
-return function funXYZ () {
+(function factoryXYZ(target, getProcedure, setFunction) { var runtime = target.runtime; var stage = runtime.getTargetForStage();
+setFunction(function funXYZ () {
+try {
 runtime.ext_scratch3_looks._say("plan 1", target);
-thread.procedures["ZSet Costume"]();
+b0();
 runtime.ext_scratch3_looks._say("end", target);
 retire(); return;
-}; })
+} catch (error) {
+if (error === 1) throw error;
+console.warn(error);
+runtime.visualReport(target, "Q^(MKge)QH2e:WH6b6g@", String(error), true);
+retire();
+}
+});
+var b0 = getProcedure("ZSet Costume");
+})
 
 // Player ZSet Costume
-(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
-return function funXYZ_Set_Costume () {
+(function factoryXYZ(target, getProcedure, setFunction) { var runtime = target.runtime; var stage = runtime.getTargetForStage();
+setFunction(function funXYZ_Set_Costume () {
+try {
 runtime.ext_scratch3_looks._say("pass", target);
 return "";
-}; })
+} catch (error) {
+if (error === 1) throw error;
+console.warn(error);
+runtime.visualReport(target, "Z$W^@c(f)rHu:DL/SGuQ", String(error), true);
+retire();
+}
+});
+})
