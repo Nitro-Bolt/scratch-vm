@@ -101,7 +101,7 @@ importers:
         version: https://codeload.github.com/Nitro-Bolt/scratch-render/tar.gz/58660683711d68a7d93207cdefeeae929469c0ea
       scratch-storage:
         specifier: github:Nitro-Bolt/scratch-storage#develop
-        version: https://codeload.github.com/Nitro-Bolt/scratch-storage/tar.gz/d6e9b2c0b72f9f63e9ab28069bf2eac5a8a6df3b(webpack@5.114.4)
+        version: https://codeload.github.com/Nitro-Bolt/scratch-storage/tar.gz/c106abef0e53ade34c31145202d82843b63a5ac8(webpack@5.114.4)
       tiny-worker:
         specifier: 2.3.0
         version: 2.3.0
@@ -1940,8 +1940,8 @@ packages:
   scratch-storage@1.1.0:
     resolution: {integrity: sha512-4gtQW5ST5RDIWjfflK6k7Jxq7rQWgvhfM+oqL2Ld+eyQIbhZ4BwX0R3aRtwhupntv3tCa+2lBhRm+CGnaCijvA==}
 
-  scratch-storage@https://codeload.github.com/Nitro-Bolt/scratch-storage/tar.gz/d6e9b2c0b72f9f63e9ab28069bf2eac5a8a6df3b:
-    resolution: {tarball: https://codeload.github.com/Nitro-Bolt/scratch-storage/tar.gz/d6e9b2c0b72f9f63e9ab28069bf2eac5a8a6df3b}
+  scratch-storage@https://codeload.github.com/Nitro-Bolt/scratch-storage/tar.gz/c106abef0e53ade34c31145202d82843b63a5ac8:
+    resolution: {tarball: https://codeload.github.com/Nitro-Bolt/scratch-storage/tar.gz/c106abef0e53ade34c31145202d82843b63a5ac8}
     version: 1.1.0
     engines: {node: '>=18'}
 
@@ -4215,7 +4215,7 @@ snapshots:
       nets: 3.2.0
       text-encoding: 0.7.0
 
-  scratch-storage@https://codeload.github.com/Nitro-Bolt/scratch-storage/tar.gz/d6e9b2c0b72f9f63e9ab28069bf2eac5a8a6df3b(webpack@5.114.4):
+  scratch-storage@https://codeload.github.com/Nitro-Bolt/scratch-storage/tar.gz/c106abef0e53ade34c31145202d82843b63a5ac8(webpack@5.114.4):
     dependencies:
       '@turbowarp/nanolog': 1.0.1
       worker-loader: 3.0.8(webpack@5.114.4)
