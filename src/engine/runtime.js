@@ -548,6 +548,7 @@ class Runtime extends EventEmitter {
         this.runtimeOptions = {
             maxClones: Runtime.MAX_CLONES,
             miscLimits: true,
+            precisionLimits: true,
             fencing: true
         };
 
@@ -3561,11 +3562,15 @@ class Runtime extends EventEmitter {
      * @param {*} runtimeOptions New options
      */
     setRuntimeOptions (runtimeOptions) {
+        const previous = this.runtimeOptions.precisionLimits;
+
         this.runtimeOptions = Object.assign({}, this.runtimeOptions, runtimeOptions);
         this.emit(Runtime.RUNTIME_OPTIONS_CHANGED, this.runtimeOptions);
         if (this.renderer) {
             this.renderer.offscreenTouching = !this.runtimeOptions.fencing;
         }
+        
+        if (previous !== this.runtimeOptions.precisionLimits) this.resetAllCaches();
     }
 
     /**

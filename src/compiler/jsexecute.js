@@ -1160,6 +1160,10 @@ runtimeFunctions.mod = () => `var mod = (n, modulus) => {
  */
 runtimeFunctions.modPowerOfTwo = () => `var modPowerOfTwo = (n, modulus) => (n - Math.floor(n / modulus) * modulus) || n * 0`;
 
+runtimeFunctions.fastSin = () => `var fastSin = angle => Math.sin(angle * Math.PI / 180)`;
+runtimeFunctions.fastCos = () => `var fastCos = angle => Math.cos(angle * Math.PI / 180)`;
+runtimeFunctions.fastTan = () => `var fastTan = angle => Math.tan(angle * Math.PI / 180)`;
+
 /**
  * Implements Scratch sine.
  * @param {number} angle Angle in degrees.

@@ -65,7 +65,8 @@ class CompiledScript {
 const compile = thread => {
     try {
         const ir = new IRGenerator(thread).generate();
-        new IRFolder(ir).fold();
+        const {precisionLimits} = thread.target.runtime.runtimeOptions;
+        new IRFolder(ir, {precisionLimits}).fold();
         new IROptimizer(ir).optimize();
 
         const compiledProcedures = Object.values(ir.procedures).some(script => script.isGlobalProcedure) ?

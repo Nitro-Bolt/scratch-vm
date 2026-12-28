@@ -262,9 +262,9 @@ class Scratch3OperatorsBlocks {
         case 'floor': return Math.floor(n);
         case 'ceiling': return Math.ceil(n);
         case 'sqrt': return Math.sqrt(n);
-        case 'sin': return Trig.sin(n);
-        case 'cos': return Trig.cos(n);
-        case 'tan': return Trig.tan(n);
+        case 'sin': return this.runtime.runtimeOptions.precisionLimits ? Trig.sin(n) : Math.sin(n * Math.PI / 180);
+        case 'cos': return this.runtime.runtimeOptions.precisionLimits ? Trig.cos(n) : Math.cos(n * Math.PI / 180);
+        case 'tan': return this.runtime.runtimeOptions.precisionLimits ? Trig.tan(n) : Math.tan(n * Math.PI / 180);
         case 'asin': return (Math.asin(n) * 180) / Math.PI;
         case 'acos': return (Math.acos(n) * 180) / Math.PI;
         case 'atan': return (Math.atan(n) * 180) / Math.PI;

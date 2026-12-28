@@ -80,8 +80,9 @@ class IRFolder {
     /**
      * @param {IntermediateRepresentation} ir IR to fold
      */
-    constructor (ir) {
+    constructor (ir, settings = { precisionLimits: true }) {
         this.ir = ir;
+        this.precisionLimits = settings.precisionLimits;
     }
 
     fold () {
@@ -222,9 +223,12 @@ class IRFolder {
         case InputOpcode.OP_CEILING: return unary(Math.ceil);
         case InputOpcode.OP_SQRT: return unary(Math.sqrt);
         case InputOpcode.OP_ROUND: return unary(Math.round);
-        case InputOpcode.OP_SIN: return unary(Trig.sin);
-        case InputOpcode.OP_COS: return unary(Trig.cos);
-        case InputOpcode.OP_TAN: return unary(Trig.tan);
+        case InputOpcode.OP_SIN:
+            return unary(this.precisionLimits ? Trig.sin : n => Math.sin(n * Math.PI / 180));
+        case InputOpcode.OP_COS:
+            return unary(this.precisionLimits ? Trig.cos : n => Math.cos(n * Math.PI / 180));
+        case InputOpcode.OP_TAN:
+            return unary(this.precisionLimits ? Trig.tan : n => Math.tan(n * Math.PI / 180));
         case InputOpcode.OP_ASIN: return unary(number => (Math.asin(number) * 180) / Math.PI);
         case InputOpcode.OP_ACOS: return unary(number => (Math.acos(number) * 180) / Math.PI);
         case InputOpcode.OP_ATAN: return unary(number => (Math.atan(number) * 180) / Math.PI);

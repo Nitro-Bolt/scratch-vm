@@ -155,6 +155,8 @@ class JSGenerator {
         this.isInHat = false;
 
         this.debug = this.target.runtime.debug;
+        
+        this.precisionLimits = this.target.runtime.runtimeOptions.precisionLimits;
 
         const sampler = this.target.runtime.sampler;
         /**
@@ -656,9 +658,9 @@ class JSGenerator {
         case InputOpcode.MOTION_DIRECTION_GET:
             return 'target.direction';
         case InputOpcode.MOTION_X_GET:
-            return `${this.use('limitPrecision')}(target.x)`;
+            return this.precisionLimits ? `${this.use('limitPrecision')}(target.x)` : 'target.x';
         case InputOpcode.MOTION_Y_GET:
-            return `${this.use('limitPrecision')}(target.y)`;
+            return this.precisionLimits ? `${this.use('limitPrecision')}(target.y)` : 'target.y';
 
         case InputOpcode.SENSING_MOUSE_DOWN:
             return 'runtime.ioDevices.mouse.getIsDown()';
@@ -684,7 +686,7 @@ class JSGenerator {
         case InputOpcode.OP_CONTAINS:
             return `(${this.descendInput(node.string)}.toLowerCase().indexOf(${this.descendInput(node.contains)}.toLowerCase()) !== -1)`;
         case InputOpcode.OP_COS:
-            return `${this.use('cos')}(${this.descendInput(node.value)})`;
+            return `${this.use(this.precisionLimits ? 'cos' : 'fastCos')}(${this.descendInput(node.value)})`;
         case InputOpcode.OP_DIVIDE:
             return `(${this.descendInput(node.left)} / ${this.descendInput(node.right)})`;
         case InputOpcode.OP_EQUALS: {
@@ -792,13 +794,13 @@ class JSGenerator {
         case InputOpcode.OP_ROUND:
             return `Math.round(${this.descendInput(node.value)})`;
         case InputOpcode.OP_SIN:
-            return `${this.use('sin')}(${this.descendInput(node.value)})`;
+            return `${this.use(this.precisionLimits ? 'sin' : 'fastSin')}(${this.descendInput(node.value)})`;
         case InputOpcode.OP_SQRT:
             return `Math.sqrt(${this.descendInput(node.value)})`;
         case InputOpcode.OP_SUBTRACT:
             return `(${this.descendInput(node.left)} - ${this.descendInput(node.right)})`;
         case InputOpcode.OP_TAN:
-            return `${this.use('tan')}(${this.descendInput(node.value)})`;
+            return `${this.use(this.precisionLimits ? 'tan' : 'fastTan')}(${this.descendInput(node.value)})`;
         case InputOpcode.OP_POW_10:
             return `(10 ** ${this.descendInput(node.value)})`;
         case InputOpcode.OP_TYPEOF: {

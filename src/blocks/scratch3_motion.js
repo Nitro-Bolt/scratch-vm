@@ -283,6 +283,8 @@ class Scratch3MotionBlocks {
 
     // This corresponds to snapToInteger in Scratch 2
     limitPrecision (coordinate) {
+        if (!this.runtime.runtimeOptions.precisionLimits) return coordinate;
+        
         const rounded = Math.round(coordinate);
         const delta = coordinate - rounded;
         const limitedCoord = (Math.abs(delta) < 1e-9) ? rounded : coordinate;
