@@ -598,6 +598,8 @@ class IROptimizer {
             const input = inputs[inputName];
             if (input instanceof IntermediateInput) {
                 modified = this.analyzeInputBlock(input, state) || modified;
+            } else if (Array.isArray(input)) {
+                modified = this.analyzeInputs(input, state) || modified;
             }
         }
         return modified;
