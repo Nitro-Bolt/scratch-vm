@@ -652,6 +652,14 @@ class IROptimizer {
             modified = state.or(trueState) || modified;
             break;
         }
+        case StackOpcode.CONTROL_FOREACH_IN_RANGE:
+            modified = this.analyzeInputs(inputs, state) || modified;
+            modified = this.analyzeLoopedStack(inputs.do, state, stackBlock, false) || modified;
+            break;
+        case StackOpcode.JSON_FOREACH:
+            modified = this.analyzeInputs(inputs, state) || modified;
+            modified = this.analyzeLoopedStack(inputs.substack, state, stackBlock, false) || modified;
+            break;
         case StackOpcode.CONTROL_STOP_SCRIPT:
         case StackOpcode.PROCEDURE_RETURN: {
             modified = this.analyzeInputs(inputs, state) || modified;
@@ -858,6 +866,8 @@ class IROptimizer {
             const input = inputs[inputKey];
             if (input instanceof IntermediateInput) {
                 inputs[inputKey] = this.optimizeInput(input, state);
+            } else if (Array.isArray(input)) {
+                this.optimizeInputs(input, state);
             } else if (input instanceof IntermediateStack) {
                 this.optimizeStack(input, state);
             }
@@ -912,6 +922,9 @@ class IROptimizer {
             return true;
         }
         if (!(node instanceof IntermediateStackBlock || node instanceof IntermediateInput)) {
+            if (Array.isArray(node) || (node && Object.getPrototypeOf(node) === Object.prototype)) {
+                return Object.values(node).every(child => this.findVariablesToInline(child, variables));
+            }
             return true;
         }
 
@@ -922,6 +935,10 @@ class IROptimizer {
 
         const inputs = node.inputs;
         switch (node.opcode) {
+        case InputOpcode.ADDON_CALL:
+        case InputOpcode.EXT_COMPILED_BLOCK:
+        case StackOpcode.ADDON_CALL:
+        case StackOpcode.EXT_COMPILED_BLOCK:
         case InputOpcode.PROCEDURE_CALL:
         case InputOpcode.SENSING_OF:
         case InputOpcode.SENSING_OF_VAR:
