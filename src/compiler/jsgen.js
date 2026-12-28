@@ -866,7 +866,7 @@ class JSGenerator {
             /** @type {IntermediateInput[]} */
             const operands = node.operands;
             return `(${operands.slice(0, -1).map((_, i) =>
-                `compareLessThan(${this.descendInput(node.operands[i])}, ${this.descendInput(node.operands[i + 1])})`
+                `${this.use('compareLessThan')}(${this.descendInput(node.operands[i])}, ${this.descendInput(node.operands[i + 1])})`
             )
                 .join(' && ')})`;
         }
@@ -875,7 +875,7 @@ class JSGenerator {
             /** @type {IntermediateInput[]} */
             const operands = node.operands;
             return `(${operands.slice(0, -1).map((_, i) =>
-                `compareEqual(${this.descendInput(node.operands[i])}, ${this.descendInput(node.operands[i + 1])})`
+                `${this.use('compareEqual')}(${this.descendInput(node.operands[i])}, ${this.descendInput(node.operands[i + 1])})`
             )
                 .join(' && ')})`;
         }
@@ -884,7 +884,7 @@ class JSGenerator {
             /** @type {IntermediateInput[]} */
             const operands = node.operands;
             return `(${operands.slice(0, -1).map((_, i) =>
-                `compareGreaterThan(${this.descendInput(node.operands[i])}, ${this.descendInput(node.operands[i + 1])})`
+                `${this.use('compareGreaterThan')}(${this.descendInput(node.operands[i])}, ${this.descendInput(node.operands[i + 1])})`
             )
                 .join(' && ')})`;
         }
@@ -893,7 +893,7 @@ class JSGenerator {
             /** @type {IntermediateInput[]} */
             const operands = node.operands;
             return `(${operands.slice(0, -1).map((_, i) =>
-                `!compareGreaterThan(${this.descendInput(node.operands[i])}, ${this.descendInput(node.operands[i + 1])})`
+                `!${this.use('compareGreaterThan')}(${this.descendInput(node.operands[i])}, ${this.descendInput(node.operands[i + 1])})`
             )
                 .join(' && ')})`;
         }
@@ -902,7 +902,7 @@ class JSGenerator {
             /** @type {IntermediateInput[]} */
             const operands = node.operands;
             return `(${operands.slice(0, -1).map((_, i) =>
-                `!compareLessThan(${this.descendInput(node.operands[i])}, ${this.descendInput(node.operands[i + 1])})`
+                `!${this.use('compareLessThan')}(${this.descendInput(node.operands[i])}, ${this.descendInput(node.operands[i + 1])})`
             )
                 .join(' && ')})`;
         }
