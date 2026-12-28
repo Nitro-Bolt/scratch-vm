@@ -299,6 +299,13 @@ class IRFolder {
         /** @type {() => ?number} */
         const getIndex = () => arrayIndex(valueOf(node.index), valueOf(node.array).length);
         switch (input.opcode) {
+        case InputOpcode.JSON_MAP:
+        case InputOpcode.JSON_FILTER:
+        case InputOpcode.JSON_SORT:
+            if (has('array') && Array.isArray(valueOf(node.array)) && valueOf(node.array).length === 0) {
+                return constant([]);
+            }
+            break;
         case InputOpcode.JSON_GET_PROPERTIES:
             if (has('object')) {
                 if (node.property === 'keys') return finish(Object.keys(valueOf(node.object)));
@@ -447,6 +454,8 @@ class IRFolder {
             if (block.opcode === StackOpcode.CONTROL_FOR && isConstant(inputs.count) &&
                 valueOf(inputs.count) <= 0) continue;
             if (block.opcode === StackOpcode.CONTROL_WHILE && inputs.condition.isConstant(false)) continue;
+            if (block.opcode === StackOpcode.JSON_FOREACH && isConstant(inputs.array) &&
+                Array.isArray(valueOf(inputs.array)) && valueOf(inputs.array).length === 0) continue;
             if (block.opcode === StackOpcode.CONTROL_WAIT_UNTIL && inputs.condition.isConstant(true)) continue;
             if (block.opcode === StackOpcode.CONTROL_IF_EXTENDABLE ||
                 block.opcode === StackOpcode.CONTROL_IF_ELSE_EXTENDABLE) {
