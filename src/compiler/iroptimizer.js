@@ -660,6 +660,36 @@ class IROptimizer {
             modified = this.analyzeInputs(inputs, state) || modified;
             modified = this.analyzeLoopedStack(inputs.substack, state, stackBlock, false) || modified;
             break;
+        case StackOpcode.CONTROL_IF_EXTENDABLE:
+        case StackOpcode.CONTROL_IF_ELSE_EXTENDABLE: {
+            const exitStates = [];
+            for (const branch of inputs.branches) {
+                modified = this.analyzeInputs(branch, state) || modified;
+                const branchState = state.clone();
+                modified = this.analyzeStack(branch.do, branchState) || modified;
+                exitStates.push(branchState);
+            }
+            modified = this.analyzeStack(inputs.elseBranch, state) || modified;
+            for (const exitState of exitStates) {
+                modified = state.or(exitState) || modified;
+            }
+            break;
+        }
+        case StackOpcode.CONTROL_SWITCH: {
+            modified = this.analyzeInputs(inputs, state) || modified;
+            const exitStates = [];
+            for (const switchCase of inputs.cases) {
+                modified = this.analyzeInputs(switchCase, state) || modified;
+                const caseState = state.clone();
+                modified = this.analyzeStack(switchCase.do, caseState) || modified;
+                exitStates.push(caseState);
+            }
+            modified = this.analyzeStack(inputs.defaultBranch, state) || modified;
+            for (const exitState of exitStates) {
+                modified = state.or(exitState) || modified;
+            }
+            break;
+        }
         case StackOpcode.CONTROL_STOP_SCRIPT:
         case StackOpcode.PROCEDURE_RETURN: {
             modified = this.analyzeInputs(inputs, state) || modified;
