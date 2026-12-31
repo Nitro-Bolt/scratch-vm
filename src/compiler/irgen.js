@@ -1368,14 +1368,14 @@ class ScriptTreeGenerator {
         }
         case 'data_setcellintable':
             return new IntermediateStackBlock(StackOpcode.TABLE_SET_CELL, {
-                COLUMN: this.descendInputOfBlock(block, 'COLUMN'),
+                column: this.descendInputOfBlock(block, 'COLUMN'),
                 row: this.descendInputOfBlock(block, 'ROW'),
                 table: this.descendVariable(block, 'TABLE', TABLE_TYPE),
                 item: this.descendInputOfBlock(block, 'ITEM')
             });
         case 'data_deletecellintable':
             return new IntermediateStackBlock(StackOpcode.TABLE_DELETE_CELL, {
-                COLUMN: this.descendInputOfBlock(block, 'COLUMN'),
+                column: this.descendInputOfBlock(block, 'COLUMN'),
                 row: this.descendInputOfBlock(block, 'ROW'),
                 table: this.descendVariable(block, 'TABLE', TABLE_TYPE)
             });
