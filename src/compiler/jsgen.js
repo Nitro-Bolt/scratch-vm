@@ -341,6 +341,7 @@ class JSGenerator {
             return this.oldCompilerStub.descendInputFromNewCompiler(block);
 
         case InputOpcode.EXT_COMPILED_BLOCK: {
+            this.usesThread = true;
             const compileCall = node.func;
 
             const args = Object.fromEntries(
@@ -1117,6 +1118,7 @@ class JSGenerator {
             return this.oldCompilerStub.descendStackedBlockFromNewCompiler(block);
 
         case StackOpcode.EXT_COMPILED_BLOCK: {
+            this.usesThread = true;
             const compileCall = node.func;
 
             const args = Object.fromEntries(
