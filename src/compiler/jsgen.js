@@ -239,6 +239,7 @@ class JSGenerator {
                 this.allowReturns = true;
                 try {
                     const body = this.compileStackToSource(node.substacks[branchNum], false);
+                    this.usesThread = true;
                     const compiledFunction =
                         `function* (${parameters.join(', ')}) {\n${body}return ${fallback};\n}`;
                     return `((compiledFunction, compiledThread, compiledProcedures) => ` +
